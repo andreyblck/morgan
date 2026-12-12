@@ -12,7 +12,7 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 ```
 
 engineering discipline for Claude Code
-0.2.0 · 1 skill · 13 commands · 7 agents · 16 references · 1 server
+0.3.1 · 1 skill · 14 commands · 7 agents · 16 references · 1 server
 
 *  *  *
 
@@ -42,6 +42,7 @@ When the cycle isn't enough — the branches:
   /break      You're picking up parked work — resume from its in-flight log
   /board      The tracker says everything's in flight — verify it, shipped against prod and unmerged against its criteria
   /haul       A pile of small jobs that need doing, not deciding — work them unattended
+  /sketch     A call or recording holds work nobody wrote down — summary and task table with timecodes and frames
 
 The crew (call them when the work calls for them):
   Charles     Reads the land. Default for research and review.

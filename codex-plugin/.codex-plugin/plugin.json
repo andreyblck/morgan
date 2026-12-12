@@ -1,0 +1,15 @@
+{
+  "name": "morgan",
+  "version": "0.3.1",
+  "author": {
+    "name": "Andrey Black",
+    "email": "a.creatuse@gmail.com"
+  },
+  "license": "MIT",
+  "description": "Morgan engineering workflows for Codex. Scope, build, verify, investigate and hand off work.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Morgan",
+    "shortDescription": "Plan, build and verify engineering work"
+  }
+}

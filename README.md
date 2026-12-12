@@ -15,15 +15,15 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 *  *  *
 ```
 
-**Engineering discipline for Claude Code.**
+**Engineering discipline for Claude Code and Codex.**
 *Plan the job. Pull it clean. Walk away with what you came for.*
 
-![Version](https://img.shields.io/badge/version-0.3.0-1f6feb)
+![Version](https://img.shields.io/badge/version-0.3.1-1f6feb)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6)
 ![Status](https://img.shields.io/badge/status-alpha-f59e0b)
 ![Skill](https://img.shields.io/badge/skill-1-22c55e)
-![Commands](https://img.shields.io/badge/commands-13-22c55e)
+![Commands](https://img.shields.io/badge/commands-14-22c55e)
 ![Agents](https://img.shields.io/badge/agents-7-22c55e)
 ![References](https://img.shields.io/badge/references-16-22c55e)
 
@@ -47,9 +47,9 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 
 ## What is morgan
 
-A Claude Code plugin that bolts a **process layer** onto your day-to-day work. It puts an engineer with a code at your shoulder — one who insists you understand the problem before solving it, decompose by what *done* actually means, and tell the truth about where the work stands.
+A plugin for Claude Code and Codex that bolts a **process layer** onto your day-to-day work. It puts an engineer with a code at your shoulder — one who insists you understand the problem before solving it, decompose by what *done* actually means, and tell the truth about where the work stands.
 
-You get a five-step **cycle** for normal work, eight **branches** for when reality interrupts, seven **specialist agents** with distinct roles, and sixteen **reference docs** of distilled engineering practice — each command reads the ones it runs on, before it starts.
+You get a five-step **cycle** for normal work, nine **branches** for when reality interrupts, seven **specialist agents** with distinct roles, and sixteen **reference docs** of distilled engineering practice — each command reads the ones it runs on, before it starts.
 
 The lead persona is **Arthur Morgan** — disciplined, plainspoken, honest about what he sees, won't be pushed past his principles. Says *"I don't know"* before he'll guess.
 
@@ -58,6 +58,42 @@ The lead persona is **Arthur Morgan** — disciplined, plainspoken, honest about
 ---
 
 ## Install
+
+### Codex
+
+From the root of this checkout, run the following commands with the Codex CLI.
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add morgan@morgan
+```
+
+Start a fresh Codex session. Use `$morgan:morgan` for the introduction and recovery, or start directly with a workflow.
+
+```text
+$morgan:scope Add CSV export for the filtered results
+$morgan:case .camp/scope.md
+$morgan:pull Implement the first item
+$morgan:clean Check the export against the scope
+$morgan:camp
+```
+
+Every Claude command below maps to a Codex skill with the same name. For example, `/sketch` becomes `$morgan:sketch`. Codex uses `AGENTS.md` for handoffs, reads existing `CLAUDE.md` when needed, and shares the same `.camp/` files and project-context override. The seven crew members ship as role briefs. Codex can use them locally or pass them to available subagents when delegation is authorized.
+
+**Optional team vault**. With Node 22.5+ and a trusted Git URL in `MORGAN_VAULT_REPO`, run this once from the checkout. Codex stores the URL and absolute server path in its user configuration. Use a credential-free URL and keep the checkout in place.
+
+```bash
+codex mcp add morgan-vault --env "MORGAN_VAULT_REPO=${MORGAN_VAULT_REPO:?Set the vault URL first}" \
+  --env "MORGAN_VAULT_DATA=${MORGAN_VAULT_DATA:-$HOME/.codex/morgan-vault}" \
+  --env "MORGAN_VAULT_OWNERS=${MORGAN_VAULT_OWNERS:-}" \
+  -- node "$PWD/plugin/vault/server.mjs"
+```
+
+Codex keeps its own approval settings. The Claude auto-approval hook stays in the Claude package. Without Vault, all local workflows still work.
+
+**Maintainers**. Edit the sources under `plugin/`, then run `node scripts/build-codex.mjs` and include the generated `codex-plugin/` files in the change. Run `python3 scripts/test-codex.py` to check for stale output, install into a temporary Codex home and test discovery and Vault startup.
+
+### Claude Code
 
 ```bash
 claude plugin marketplace add andreyblck/morgan
@@ -79,7 +115,7 @@ Loads the skill, prints the banner, glances at git state, surfaces patterns from
 
 ## Commands
 
-You drive morgan with slash commands. A **cycle** of five for normal work, eight **branches** for when reality interrupts. The commands route to the agents and references for you — you rarely call those directly.
+You drive morgan with slash commands. A **cycle** of five for normal work, nine **branches** for when reality interrupts. The commands route to the agents and references for you — you rarely call those directly.
 
 ### The cycle
 
@@ -108,6 +144,7 @@ You drive morgan with slash commands. A **cycle** of five for normal work, eight
 | `/break` | You're picking up parked work — resume from its in-flight log |
 | `/board` | The tracker says everything's in flight — verify it, shipped against prod and unmerged against its criteria |
 | `/haul` | A pile of small jobs that need doing, not deciding — work them unattended, one after another. `--fleet N` works them in parallel; `--to staging\|prod` merges them and proves each where it runs |
+| `/sketch` | A call or a screen recording holds work nobody wrote down — a three-sentence summary and a task table with timecodes, frames of what was shown, and the quote each task stands on |
 
 ### Workflows
 
@@ -124,6 +161,7 @@ Resume parked   /break ─▶ /track or /pull ─▶ /clean ─▶ /camp
 Stale board     /board ─▶ /scope the pipeline fix ─▶ /case ─▶ /pull ─▶ /camp
 Small jobs      /haul ─▶ /clean the landed ones ─▶ /break the ejected ─▶ /camp
 Ship a queue    /haul --fleet 3 --to prod ─▶ answer its decisions ─▶ /board what's left in review
+After a call    /sketch ─▶ /scope the big asks · /haul the small ones
 ```
 
 ### The crew
@@ -136,7 +174,7 @@ When the work needs another lens, the commands route to seven specialist sub-age
 
 ## What it leaves behind
 
-Each command writes to `.camp/` in your repo — gitignored, survives across sessions. `/aftermath` also appends a three-to-four-line entry to `.camp/lessons.md`: cross-session memory the skill reads on every session start, surfacing a past pattern when the current work resembles one. A job paused mid-flight leaves an **in-flight working log** in `.camp/` — what was tried, what's ruled out, what's still open; `/break` (or the next session's recovery scan of `.camp/`) picks it back up from there. `/board` leaves a dated audit trail — ground truth, per-issue verdicts and ruled-out theories. `/haul` leaves a dated run log with the queue table and the evidence per issue, plus an in-flight log for anything it ejected; with `--fleet` or `--to`, that log becomes a ledger — per-issue state, probe evidence, judgement calls, and replies drafted for your go. Add `.camp/` to your `.gitignore`; when something deserves a permanent home (`docs/`, ADRs, runbooks), you decide where it goes.
+Each command writes to `.camp/` in your repo — gitignored, survives across sessions. `/aftermath` also appends a three-to-four-line entry to `.camp/lessons.md`: cross-session memory the skill reads on every session start, surfacing a past pattern when the current work resembles one. A job paused mid-flight leaves an **in-flight working log** in `.camp/` — what was tried, what's ruled out, what's still open; `/break` (or the next session's recovery scan of `.camp/`) picks it back up from there. `/board` leaves a dated audit trail — ground truth, per-issue verdicts and ruled-out theories. `/haul` leaves a dated run log with the queue table and the evidence per issue, plus an in-flight log for anything it ejected; with `--fleet` or `--to`, that log becomes a ledger — per-issue state, probe evidence, judgement calls, and replies drafted for your go. `/sketch` leaves `.camp/sketch-<slug>/` — the report and the frames it cites; frames show whatever was on screen, so keep them out of git. Add `.camp/` to your `.gitignore`; when something deserves a permanent home (`docs/`, ADRs, runbooks), you decide where it goes.
 
 ---
 
@@ -176,7 +214,8 @@ One vault per confidentiality boundary. A leaked secret is rotated, not rewritte
 ## Make it yours
 
 - **Project rules.** Drop your repo's conventions and key file pointers into `<repo>/.claude/skills/morgan/references/project-context.md`. It overrides the plugin's stub and becomes local law; the plugin's general references stay general. This is also where you set a vault project override and a deny list, under a `## Vault` heading.
-- **MCP, optional.** `/scope` reads Linear tickets, `/track` pulls Sentry telemetry, `/qa` checks against Figma, `/board` and `/haul` read and write issue status — each fails gracefully and proceeds if the server isn't connected. `/haul` works against a tracker it discovers at runtime, including a board kept as files in the repo, so it runs with nothing connected at all.
+- **MCP, optional.** `/scope` reads Linear tickets, `/track` pulls Sentry telemetry, `/qa` checks against Figma, `/board` and `/haul` read and write issue status, `/sketch` reads meetings from a recorder (Fireflies) — each fails gracefully and proceeds if the server isn't connected. `/haul` works against a tracker it discovers at runtime, including a board kept as files in the repo, so it runs with nothing connected at all.
+- **Recordings with `/sketch`.** Needs `ffmpeg`. A local video without subtitles needs [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (`brew install whisper-cpp`) and a model under `~/.cache/whisper-cpp/` or in `MORGAN_WHISPER_MODEL`; without it the command works from frames only and says so. Nothing leaves the machine except the read from your recorder.
 - **Shipping with `/haul --to`.** To let `/haul` merge, promote and prove work in your environments, add a **ship recipe** to your project-context override: which branches and environments play staging and prod, how a change is promoted, how to read the deployed revision, and how to probe each environment read-only. The plugin's `project-context.md` carries the skeleton. Without a recipe, `--to` is refused and the run stays on branches.
 
 ---

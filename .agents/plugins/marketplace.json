@@ -1,0 +1,12 @@
+{
+  "name": "morgan",
+  "interface": { "displayName": "Morgan" },
+  "plugins": [
+    {
+      "name": "morgan",
+      "source": { "source": "local", "path": "./codex-plugin" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}
