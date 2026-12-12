@@ -62,6 +62,8 @@ def main():
             expected = {"morgan:" + p.stem for p in (ROOT / "plugin/commands").glob("*.md")}
             assert skills.keys() == expected | {"morgan:morgan"}, skills.keys()
             base = skills["morgan:morgan"].parent
+            assert (base / "camp-index.mjs").is_file()
+            assert len(list((base / "references/frontend").glob("*.md"))) == 8
             for name in expected:
                 assert (skills[name].parent / "../morgan/SKILL.md").samefile(base / "SKILL.md")
             for document in base.parent.rglob("*.md"):

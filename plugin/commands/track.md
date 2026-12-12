@@ -21,7 +21,7 @@ Something's broken. You're finding out why. Not guessing. Not patching symptoms.
 Before you do anything else, in this order:
 
 1. Load the `morgan` skill.
-2. Read `references/tracing.md` and `references/handing-off.md`. That's the method this command runs on — you can't execute the process below without them. Read them now even if you loaded the skill or other references earlier in this session: each command runs on its own, and the ones already in context are not these.
+2. Read `references/tracing.md` and `references/handing-off.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If tools named `mcp__plugin_morgan_vault__*` are present, also read `references/vault.md`. The team may have hit this before, and may want the cause you prove; that reference is what keeps a teammate's note from steering the diagnosis, so read it before you search or write.
 
 Don't start the work until they're read.

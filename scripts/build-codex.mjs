@@ -60,7 +60,7 @@ Resolve references and templates relative to this Morgan base skill. Read the pr
 
 Use available Codex tools and respect the user's authorization for external writes, commits, deployments and delegation. If delegation is unavailable or disallowed, apply the selected role locally and disclose any missing independent review. Never claim parallel execution in that case. For a requested fleet, report unavailable parallelism before claiming issues.
 
-Role briefs are read-only reviews under roles/ in this skill. Read the relevant file and include it in the brief when delegating. Available files are ${roles.join(', ')}.`;
+Role briefs are read-only reviews under roles/ in this skill. Give the reviewer the absolute path to its role file to read before work. Embed the role if it cannot read that path. Read the role yourself for local review. Available files are ${roles.join(', ')}.`;
 
 const base = parse('skills/morgan/SKILL.md').body
   .replace('When a session starts:', 'Only when the user explicitly starts Morgan without a workflow:')
@@ -68,13 +68,14 @@ const base = parse('skills/morgan/SKILL.md').body
   .replace('If not, ask the user.', 'Otherwise follow the current request, or ask if none was given.');
 skill('morgan', 'Start a Morgan session, recover parked work or explain the Morgan development cycle when requested.', guide + '\n' + base);
 
-for (const dir of ['references', 'templates']) {
+for (const dir of ['references', 'references/frontend', 'templates']) {
   for (const file of markdown('skills/morgan/' + dir)) {
     const path = `skills/morgan/${dir}/${file}`;
     files.set(path, adapt(read(path)).replace(/1 skill · \d+ commands · \d+ agents/, `${commands.length + 1} skills · ${roles.length} roles`)
       .replace('1 server', 'optional Vault server'));
   }
 }
+files.set('skills/morgan/camp-index.mjs', read('skills/morgan/camp-index.mjs'));
 for (const file of roles) {
   files.set('skills/morgan/roles/' + file, parse('agents/' + file).body.trimStart());
 }

@@ -20,7 +20,7 @@ The session is ending — or a milestone just landed — and the next agent star
 Before you do anything else, in this order:
 
 1. Read [Morgan](../morgan/SKILL.md) in workflow mode. Resolve all references/ and templates/ paths below from that file’s directory.
-2. Read `references/handing-off.md`. That's the method this command runs on — you can't execute the process below without it. Read it now even if you loaded the skill or other references earlier in this session: each command runs on its own, and what's already in context is not this.
+2. Read `references/handing-off.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If tools from the `morgan-vault` MCP server are present, also read `references/vault.md`. It governs how an in-flight trail reaches the rest of the team; the step below that writes one can't be run without it.
 
 Don't start the work until they're read.
@@ -75,7 +75,9 @@ Update the project root `AGENTS.md` with current state:
 - **Commands** — verify these still work. Update if anything changed.
 - **Structure** — update if files or directories changed.
 
-Keep it minimal. The next agent can explore — they need a launchpad, not a journal.
+Replace superseded Morgan status in place. Preserve standing rules and user-authored material. If session history matters, use the existing log or `.camp/history/context.md` for new local entries. Never relocate existing records automatically.
+
+After sealing local trails, run `node "<Morgan skill directory>/camp-index.mjs" --write` from the project root if .camp exists. This refreshes the disposable index only in ignored storage. On failure keep the logs, report the gap and use the scan in `handing-off`.
 
 ### 4. Close out
 

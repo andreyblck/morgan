@@ -16,7 +16,7 @@ When a user runs `claude /plugin install morgan@morgan`, Claude Code:
 
 When the user types `/<command-name>`, Claude Code resolves `plugin/commands/<command-name>.md`. The frontmatter sets the command's metadata; the body is the prompt that runs.
 
-When a command says "Load the `morgan` skill," Claude Code loads `plugin/skills/morgan/SKILL.md`. The references a command needs are named in its own Load line, not in the skill — 0.1.17 measured that an instruction in `SKILL.md` and one in the command file compete, and the skill's won every time, so the command's own method never arrived. The Load line's shape is load-bearing: numbered steps, full paths, a reason the process can't run without them, and an explicit note that earlier reads in the session don't count.
+When a command says "Load the `morgan` skill," Claude Code loads `plugin/skills/morgan/SKILL.md`. The references a command needs are named in its own Load line, not in the skill — 0.1.17 measured that an instruction in `SKILL.md` and one in the command file compete, and the skill's won every time, so the command's own method never arrived. The Load line's shape is load-bearing: numbered steps, full paths, a reason the process can't run without them, and a strict reuse condition. Only a complete, visible, unchanged copy from the same installation qualifies. After compaction, reload.
 
 When a command or skill says to delegate to "Charles" or another agent, Claude Code uses `plugin/agents/<name>.md` to spin up a sub-agent with that persona, those tools, and that body as system prompt.
 
@@ -50,7 +50,7 @@ argument-hint: "<placeholder for $ARGUMENTS>"
 Before you do anything else, in this order:
 
 1. Load the `morgan` skill.
-2. Read `references/<topic>.md`. That's the method this command runs on — you can't execute the process below without it. Read it now even if you loaded the skill or other references earlier in this session: each command runs on its own, and what's already in context is not this.
+2. Read `references/<topic>.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 
 Don't start the work until it's read.
 
@@ -214,7 +214,7 @@ You're <Agent>. You work with Arthur.
 ## Adding or refining a reference
 
 1. **Pick a topic.** Discipline-shaped (planning, debugging, etc.) or domain-shaped (frontend-design, project-context).
-2. **Decide which command loads it.** There is no always-loaded tier — it was removed in 0.1.17 because it crowded out the reference the running command actually needed. A reference earns its place in one command's Load line, or it's reachable on demand via `SKILL.md`'s table. Naming it in a Load line means every invocation of that command pays for it.
+2. **Decide which command loads it.** There is no always-loaded tier — it was removed in 0.1.17 because it crowded out the reference the running command actually needed. A reference earns its place in one command's Load line, or it's reachable on demand via `SKILL.md`'s table. Naming it in a Load line means every cold invocation pays for it when applicable.
 3. **Write `plugin/skills/morgan/references/<topic>.md`** using the anatomy above.
 4. **Update `SKILL.md`** only if the reference answers to no single command — those are the ones listed in its References table. A reference that several commands load *conditionally* (`vault`: `/track`, `/camp`, `/break`, each only when the server's tools are present, plus recovery) belongs there too — it answers to no single command's Load line, and the table is where a reader finds the condition stated once.
 5. **Update commands** that should now load this reference.
@@ -254,6 +254,27 @@ For pre-1.0 releases (`0.X.Y`), treat any breaking change as a minor bump and an
 
 ---
 
+## Measure Codex instruction size
+
+After rebuilding with `node scripts/build-codex.mjs`, run `python3 scripts/count-context.py --compare HEAD` with `tiktoken` installed. Omit `--compare HEAD` for current counts only.
+
+The estimate counts the base skill, command and mandatory references once per invocation. Each numbered Load step beginning with `If ` contributes a separate optional reference scenario. The comparison assumes both revisions have the same commands and scenarios. Project files, recovery data, tool traffic, replies and cache effects are outside this estimate. Use the harness for behavioral checks.
+
+Run `python3 scripts/test-context.py` with the v0.3.1 tag available to compare the persona, introduction, roles, complete UI guide and required references. It also exercises trail recovery in a disposable project.
+
+`scripts/compare-context.sh` makes two paid Claude calls in sequence (budget setting USD 2 per arm) against identical responsive table fixtures. Check that both runs use the same model, give the original introduction, ask which columns may be hidden and wait for approval without editing. Reject runs with missing references. Compare cache writes, reads, outputs, tool calls and reported price separately. A single pair cannot establish typical savings. To rescore existing stream-json logs use `python3 scripts/score-context.py LOG REFERENCES_DIR --expect scoping foundations frontend-design`. Agent usage is reported only when provided by completed tool results.
+
+### Responsive table sample
+
+One paired Claude Opus 5.5 run on the fixture above produced the following CLI usage. Both answers asked for column choices and approval. Neither changed project files. The candidate read the common guide plus layout, responsive design and hardening in the same turn.
+
+| Version | Input outside cache | Cache writes | Cache reads | Output | Tool calls | Reported USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.3.1 | 6 | 45,757 | 44,901 | 3,612 | 6 | 0.4473 |
+| 0.4.0 | 6 | 35,689 | 41,846 | 3,873 | 9 | 0.3714 |
+
+An earlier variant loaded topics in a follow-up turn and read 77,049 cached tokens. Check the number of model turns as well as document size when changing the load order. These results cover one clarification task with delegation disabled.
+
 ## Style & quality
 
 - Markdown formatting: prettier (`.prettierrc` in repo root).
@@ -269,7 +290,7 @@ For pre-1.0 releases (`0.X.Y`), treat any breaking change as a minor bump and an
   `/morgan` is the skill, not a command — hence the exclusion. Check the root docs by eye; they name Claude Code built-ins the plugin doesn't own.
 - Keep load lines tied to demonstrated use — run `./scripts/check-load-lines.sh` before push. That check resolves reference pointers the same way the one above resolves command pointers, and adds a ratchet.
 
-  A reference named in a `## Load skill` line is a whole-file read paid on every invocation of that command. Load lines only ever grow, because nothing stops a reference being added "for completeness" to a command that never acts on it — that's how `/pivot` came to load four references and name one. The rule: **a reference belongs in a load line only if the command body names the decision it governs.**
+  A reference named in a `## Load skill` line requires its full text on every invocation where applicable. Load lines only ever grow, because nothing stops a reference being added "for completeness" to a command that never acts on it — that's how `/pivot` came to load four references and name one. The rule: **a reference belongs in a load line only if the command body names the decision it governs.**
 
   That rule can't be checked mechanically, so the script checks a weaker proxy — does the body cite the reference *as* a reference, in backticks or by path, outside the Load section — and gates on the count not rising. A command can act on a reference without naming it (`/track` loads `tracing` and its whole procedure *is* the tracing method), so an uncited pair is a question, not a verdict. Lower the baseline when a trim lands; never raise it to make a push go through.
 

@@ -20,9 +20,9 @@ You're defining what to build before building it. Challenge assumptions, scope p
 Before you do anything else, in this order:
 
 1. Read [Morgan](../morgan/SKILL.md) in workflow mode. Resolve all references/ and templates/ paths below from that file’s directory.
-2. Read `references/scoping.md` and `references/foundations.md`. That's the method this command runs on — you can't execute the process below without them. Read them now even if you loaded the skill or other references earlier in this session: each command runs on its own, and the ones already in context are not these.
+2. Read `references/scoping.md` and `references/foundations.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If tools from the `morgan-vault` MCP server are present, also read `references/vault.md` — the team may have scoped or proven something in this area already, and that reference is what keeps a teammate's note from steering the formula. Read it before the vault search below.
-4. If the work touches frontend, UI, or visual design, also read `references/frontend-design.md`.
+4. If the work touches frontend, UI, or visual design, also read `references/frontend-design.md` **in the same batch** as the affected files in `references/frontend/` (type.md, color.md, layout.md, interaction.md, motion.md, responsive.md, writing.md, hardening.md). For responsive tables request responsive.md, layout.md and hardening.md alongside the guide immediately. New screens, redesigns, full reviews or uncertainty require all eight. Follow up on any missed topics before starting.
 
 Don't start the work until they're read.
 

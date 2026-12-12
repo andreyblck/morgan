@@ -20,7 +20,7 @@ Type-checking and tests verify code correctness. They don't verify whether the p
 Before you do anything else, in this order:
 
 1. Read [Morgan](../morgan/SKILL.md) in workflow mode. Resolve all references/ and templates/ paths below from that file’s directory.
-2. Read `references/frontend-design.md`. That's the method this command runs on — you can't execute the process below without it. Read it now even if you loaded the skill or other references earlier in this session: each command runs on its own, and what's already in context is not this.
+2. Read `references/frontend-design.md` **in the same batch** as the affected files in `references/frontend/` (type.md, color.md, layout.md, interaction.md, motion.md, responsive.md, writing.md, hardening.md). For responsive tables request responsive.md, layout.md and hardening.md alongside the guide immediately. New screens, redesigns, full reviews or uncertainty require all eight. Follow up on any missed topics before starting. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 
 Don't start the work until it's read.
 

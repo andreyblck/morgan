@@ -43,12 +43,8 @@
 # the command was scored without the method it runs on. 0.1.17 took a full cycle of quality
 # scores on runs where no reference ever arrived, and the scores looked fine.
 #
-# Reads are detected by CONTENT, not by tool name. The agent may read a file with the Read
-# tool, or with `cat`, or `sed -n`, and which one it picks varies between runs — the first
-# real run here used `cat` for both references. A scorer keyed on '"name":"Read"' reports
-# "never read" for a run that read everything, which is the same class of error the whole
-# exercise exists to avoid. So: take a distinctive line out of each reference and look for it
-# anywhere in the transcript. If the text arrived, it arrived.
+# score-context.py checks reference text inside tool results, including UI topics.
+# Pass expected paths as a space-separated HARNESS_EXPECT, e.g. "scoping foundations".
 #
 # Usage:
 #   scripts/harness.sh "/morgan:board FIX-101 FIX-102" [fixture-dir] [out-dir]
@@ -85,6 +81,7 @@ fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 SLUG="$(printf '%s' "$PROMPT" | tr -cs 'A-Za-z0-9' '-' | sed 's/^-//;s/-$//' | cut -c1-40)"
+mkdir -p "$OUTDIR" || exit 1
 TRANSCRIPT="$OUTDIR/$STAMP-$SLUG.jsonl"
 
 MODE="${HARNESS_MCP:-none}"
@@ -137,72 +134,7 @@ RC=$?
 echo "exit:       $RC"
 echo
 
-python3 - "$TRANSCRIPT" "$REFS" <<'PY'
-import json, pathlib, sys
-
-transcript = pathlib.Path(sys.argv[1])
-refs_dir = pathlib.Path(sys.argv[2])
-raw = transcript.read_text(errors="replace")
-
-# A line long enough to be unique to its file, taken from the body rather than the title.
-def marker(path):
-    best = ""
-    for line in path.read_text().splitlines():
-        line = line.strip()
-        if line.startswith("#") or line.startswith("|") or len(line) < 40:
-            continue
-        if len(line) > len(best):
-            best = line
-        if len(best) > 90:
-            break
-    return best
-
-read, unread = [], []
-for ref in sorted(refs_dir.glob("*.md")):
-    m = marker(ref)
-    if m and m in raw:
-        read.append(ref.stem)
-    else:
-        unread.append(ref.stem)
-
-refusals = raw.count("requested permissions to read from")
-
-# Which MCP tools the agent called, and how often. Counted from tool_use events, not from
-# prose, so "the agent used the vault" is a fact about the transcript.
-result = ""
-cost = None
-mcp_calls = {}
-for line in raw.splitlines():
-    try:
-        ev = json.loads(line)
-    except Exception:
-        continue
-    if ev.get("type") == "result":
-        result = ev.get("result", "") or ""
-        cost = ev.get("total_cost_usd")
-    if ev.get("type") == "assistant":
-        for block in (ev.get("message") or {}).get("content") or []:
-            name = block.get("name") if isinstance(block, dict) and block.get("type") == "tool_use" else None
-            if name and name.startswith("mcp__"):
-                mcp_calls[name] = mcp_calls.get(name, 0) + 1
-
-print("references whose CONTENT arrived:", ", ".join(read) if read else "none")
-print("permission refusals:             ", refusals)
-print("report length:                   ", len(result), "chars")
-print("cost (USD):                      ", f"{cost:.4f}" if isinstance(cost, (int, float)) else "unknown")
-print("mcp tools called:                ", ", ".join(f"{k}×{v}" for k, v in sorted(mcp_calls.items())) if mcp_calls else "none")
-print()
-if refusals:
-    print("VERDICT: INVALID RUN — a read was refused, so the command ran without its method.")
-    print("         Do not score this run. Check --add-dir points at the plugin directory.")
-    sys.exit(1)
-if not result:
-    print("VERDICT: INVALID RUN — no final report. The run did not finish.")
-    sys.exit(1)
-print("VERDICT: valid run — score it.")
-PY
-
-SCORE_RC=$?
-echo
 echo "fixture left at: $FIXTURE"
-exit $SCORE_RC
+if [ "$RC" -ne 0 ]; then exit "$RC"; fi
+read -r -a expected <<< "${HARNESS_EXPECT:-}"
+python3 scripts/score-context.py "$TRANSCRIPT" "$REFS" --expect ${expected[@]+"${expected[@]}"}

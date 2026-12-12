@@ -39,10 +39,7 @@ rather than removing any. See *Modes*.
 Before you do anything else, in this order:
 
 1. Load the `morgan` skill.
-2. Read `references/tracker.md`, `references/building.md` and `references/handing-off.md`. That's
-   the method this command runs on — you can't execute the process below without them. Read them
-   now even if you loaded the skill or other references earlier in this session: each command runs
-   on its own, and the ones already in context are not these.
+2. Read `references/tracker.md`, `references/building.md` and `references/handing-off.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If the run was started with a fleet or reach flag, also read `references/fleet.md`. It is the
    whole method for those modes; the sections below describe the default run only.
 

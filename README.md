@@ -18,7 +18,7 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 **Engineering discipline for Claude Code and Codex.**
 *Plan the job. Pull it clean. Walk away with what you came for.*
 
-![Version](https://img.shields.io/badge/version-0.3.1-1f6feb)
+![Version](https://img.shields.io/badge/version-0.4.0-1f6feb)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6)
 ![Status](https://img.shields.io/badge/status-alpha-f59e0b)
@@ -173,6 +173,10 @@ When the work needs another lens, the commands route to seven specialist sub-age
 ---
 
 ## What it leaves behind
+
+Morgan reuses complete, unchanged references while they remain visible in the session. After compaction it reloads the active method. UI work loads the common design checks and relevant topics. New screens and comprehensive reviews load all eight topics.
+
+Recovery scans local trails with the bundled Node helper and shows the three most recent open jobs plus a total. On `/camp` it can refresh an ignored `.camp/index.md`. The logs remain authoritative. Existing user indexes are preserved. Optional local session history lives in `.camp/history/context.md`.
 
 Each command writes to `.camp/` in your repo — gitignored, survives across sessions. `/aftermath` also appends a three-to-four-line entry to `.camp/lessons.md`: cross-session memory the skill reads on every session start, surfacing a past pattern when the current work resembles one. A job paused mid-flight leaves an **in-flight working log** in `.camp/` — what was tried, what's ruled out, what's still open; `/break` (or the next session's recovery scan of `.camp/`) picks it back up from there. `/board` leaves a dated audit trail — ground truth, per-issue verdicts and ruled-out theories. `/haul` leaves a dated run log with the queue table and the evidence per issue, plus an in-flight log for anything it ejected; with `--fleet` or `--to`, that log becomes a ledger — per-issue state, probe evidence, judgement calls, and replies drafted for your go. `/sketch` leaves `.camp/sketch-<slug>/` — the report and the frames it cites; frames show whatever was on screen, so keep them out of git. Add `.camp/` to your `.gitignore`; when something deserves a permanent home (`docs/`, ADRs, runbooks), you decide where it goes.
 
