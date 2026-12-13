@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Morgan — Engineering workflows for Codex and Claude Code</title>
+  <title>Morgan — Engineering workflows for Claude Code and Codex</title>
   <link rel="stylesheet" href="style.css" />
   <div class="page">
     <header>
@@ -30,7 +30,7 @@
         </div>
         <h1>Your engineering<br /><em>team in a terminal.</em></h1>
         <p>
-          Morgan is a plugin for <strong>Codex</strong> and <strong>Claude Code</strong>. Its seven
+          Morgan is a plugin for <strong>Claude Code</strong> and <strong>Codex</strong>. Its seven
           specialists trace bugs, plan fixes and verify the work across sessions.
         </p>
         <div class="actions">
@@ -46,18 +46,7 @@
               <path d="m2 4 6 6-6 6m8 0h8" /></svg
             >Install Morgan
           </button>
-          <a class="btn" href="https://github.com/andreyblck/morgan#readme"
-            ><svg
-              width="19"
-              height="19"
-              viewBox="0 0 20 20"
-              stroke="currentColor"
-              stroke-width="1.5"
-              fill="none"
-            >
-              <path d="M10 5Q6 2 1 4v13q5-2 9 1 4-3 9-1V4q-5-2-9 1v13" /></svg
-            >Read the docs</a
-          >
+          <button id="tryDemo" class="btn"><span aria-hidden="true">▷</span> Try Morgan</button>
         </div>
       </section>
       <section class="stage" aria-label="Interactive terminal demo">
@@ -182,7 +171,7 @@
         ><span>Lessons from earlier incidents that apply to new work.</span>
       </li>
       <li>
-        <code>AGENTS.md<br />CLAUDE.md</code
+        <code>CLAUDE.md<br />AGENTS.md</code
         ><span>Project instructions and the latest handoff for your coding assistant.</span>
       </li>
     </ul>
@@ -195,71 +184,139 @@
   </dialog>
   <dialog id="people" class="guide" aria-labelledby="team-title">
     <button class="close" aria-label="Close">×</button>
-    <h2 id="team-title">7 specialist agents</h2>
-    <p>
-      Morgan picks a specialist for the task. Claude Code uses subagents. In Codex, the same roles
-      guide a delegated review when allowed, or a local review otherwise.
-    </p>
+    <div class="windowTitle">
+      <h2 id="team-title">Specialists</h2>
+      <span>07</span>
+    </div>
     <div class="roster">
       <div id="names" role="group" aria-label="Choose a specialist"></div>
       <section aria-live="polite" id="profile">
-        <div class="who">
-          <span id="portrait"></span>
+        <div class="panorama">
           <div>
+            <small id="serial"></small>
             <h3 id="person"></h3>
             <span id="job"></span>
           </div>
+          <span id="portrait" aria-hidden="true"></span>
         </div>
-        <p id="brief"></p>
-        <div class="eyebrow">Example review · Duplicate charges</div>
-        <blockquote id="finding"></blockquote>
+        <div class="detailBody">
+          <p id="brief"></p>
+          <div class="micro" id="reviewTopic"></div>
+          <blockquote id="finding"></blockquote>
+          <div id="related" aria-label="Explore related commands"></div>
+        </div>
       </section>
+    </div>
+    <div class="windowNote">
+      Claude Code uses subagents. Codex uses the same roles locally or delegates when allowed.
     </div>
   </dialog>
   <dialog id="process" class="guide" aria-labelledby="flow-title">
     <button class="close" aria-label="Close">×</button>
-    <h2 id="flow-title">How Morgan works</h2>
-    <p>
-      Install Morgan once. Open your project in Codex or Claude Code and run the command that fits
-      your task. For a new feature, start with <code>scope</code>.
-    </p>
-    <ol id="flow"></ol>
-    <details>
-      <summary>What happens when I close the terminal?</summary>
-      <p>
-        Morgan keeps plans and work logs as Markdown in <code>.camp/</code>, a local folder excluded
-        from Git. Use <code>camp</code> before stopping. In a new session, run
-        <code>break</code> with the task name to check the saved log against the current code and
-        continue.
-      </p>
-    </details>
-    <details>
-      <summary>Can my team share findings?</summary>
-      <p>
-        The optional Vault uses a separate private Git repository to share confirmed bug causes and
-        unfinished investigations across machines. Without Vault, the working logs stay local.
-      </p>
-    </details>
-    <details>
-      <summary>Do I need all five steps?</summary>
-      <p>
-        No. Use <code>track</code> to diagnose a bug, <code>qa</code> for a browser check with
-        Playwright, or <code>scout</code> to research a decision. A small feature can go straight
-        from approved scope to implementation.
-      </p>
+    <div class="windowTitle">
+      <h2 id="flow-title">Try Morgan</h2>
+      <span>Guided demo</span>
+      <select id="tourTool" aria-label="Command syntax">
+        <option>Claude Code</option>
+        <option>Codex</option>
+      </select>
+    </div>
+    <div id="missions" role="group" aria-label="Select a task">
+      <button>Build a feature</button><button>Fix a bug</button><button>Resume work</button>
+    </div>
+    <div class="roster">
+      <ol id="route" aria-label="Workflow steps"></ol>
+      <section id="lesson">
+        <div class="panorama">
+          <div>
+            <small id="lessonStep"></small>
+            <h3 id="missionName"></h3>
+          </div>
+          <canvas id="guideBot" width="180" height="146" aria-hidden="true"></canvas>
+        </div>
+        <div class="detailBody">
+          <div id="lessonText" aria-live="polite">
+            <p id="why"></p>
+            <div class="example"><code id="lessonPrompt"></code></div>
+            <div id="coach"></div>
+            <div id="lessonResult"></div>
+          </div>
+          <div id="lessonActions"></div>
+        </div>
+      </section>
+    </div>
+    <div class="windowNote">
+      Simulated session · No installation or repository access.<a
+        href="https://github.com/andreyblck/morgan#readme"
+        >Read the docs ↗</a
+      >
+    </div>
+    <details id="questions">
+      <summary>Workflow FAQ</summary>
+      <details>
+        <summary>What happens when I close the terminal?</summary>
+        <p>
+          Morgan keeps plans and work logs as Markdown in <code>.camp/</code>, a local folder
+          excluded from Git. Use <code>camp</code> before stopping. In a new session, run
+          <code>break</code> with the task name to check the saved log against the current code and
+          continue.
+        </p>
+      </details>
+      <details>
+        <summary>Can my team share findings?</summary>
+        <p>
+          The optional Vault uses a separate private Git repository to share confirmed bug causes
+          and unfinished investigations across machines. Without Vault, the working logs stay local.
+        </p>
+      </details>
+      <details>
+        <summary>Do I need every step?</summary>
+        <p>
+          No. Use <code>track</code> to diagnose a bug, <code>qa</code> for a browser check with
+          Playwright, or <code>scout</code> to research a decision. A small feature can go straight
+          from approved scope to implementation.
+        </p>
+      </details>
     </details>
   </dialog>
   <dialog id="catalog" aria-label="Command reference">
     <button class="close" aria-label="Close">×</button>
-    <h2>14 commands</h2>
-    <p>Choose your tool. In a project session, type the command followed by your task.</p>
-    <div class="tabs"><button>Codex</button><button>Claude Code</button></div>
-    <ul></ul>
+    <div class="windowTitle">
+      <h2>Commands</h2>
+      <span>14</span>
+    </div>
+    <div class="roster">
+      <div id="commandList" role="group" aria-label="Choose a command"></div>
+      <section id="commandPreview">
+        <div class="panorama">
+          <div>
+            <small id="commandGroup"></small>
+            <h3 id="commandName"></h3>
+          </div>
+          <canvas id="mini" width="180" height="146" aria-hidden="true"></canvas>
+        </div>
+        <div class="detailBody">
+          <p id="purpose"></p>
+          <div class="tabs" role="group" aria-label="Command syntax">
+            <button>Claude Code</button><button>Codex</button>
+          </div>
+          <div class="example">
+            <code id="exampleText"></code
+            ><button id="copyExample" aria-label="Copy example">Copy</button>
+          </div>
+          <div class="micro">Example result</div>
+          <div id="result" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+    <div class="windowNote">
+      Copy an example into a project session and replace the task with your own.
+    </div>
   </dialog>
   <dialog id="setup" aria-label="Install Morgan">
     <button class="close" aria-label="Close">×</button>
     <h2>Install Morgan</h2>
-    <div class="tabs"><button>Codex</button><button>Claude Code</button></div>
+    <div class="tabs"><button>Claude Code</button><button>Codex</button></div>
     <p>Run these commands in your terminal.</p>
     <pre></pre>
     <button class="btn primary" id="clip">Copy commands</button>
@@ -267,4 +324,5 @@
   </dialog>
   <script src="art.js"></script>
   <script src="app.js"></script>
+  <script src="tour.js"></script>
 </html>

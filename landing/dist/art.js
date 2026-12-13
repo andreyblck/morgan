@@ -204,6 +204,17 @@ for (let y = 1; y < 42; y++) {
 }
 const stars = Array.from({ length: 76 }, () => [random() * 396, random() * 62, random() * 10]);
 const frame = ctx.getImageData(0, 0, 180, 146);
+let gazeX = 0,
+  gazeY = 0;
+world.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || reduced.matches) return;
+  gazeX = Math.round((event.offsetX / world.clientWidth - 0.5) * 10);
+  gazeY = Math.round((event.offsetY / world.clientHeight - 0.5) * 6);
+});
+world.addEventListener("pointerleave", () => {
+  gazeX = 0;
+  gazeY = 0;
+});
 function drawFace(mood, t) {
   ctx.putImageData(frame, 0, 0);
   bezel(48, 34, 53, 33, 6, mood === "sleep" ? "#151217" : "#261a18");
@@ -220,7 +231,7 @@ function drawFace(mood, t) {
       const y = x === 59 ? 44 : 46;
       if (mood === "done") chain(color, 3, [x, y + 4], [x + 4, y], [x + 8, y + 5]);
       else if (t % 3.8 > 3.62) dot(x, y + 5, color, 7, 2);
-      else dot(x + 2, y, color, 5, 10);
+      else dot(x + 2 + (t ? gazeX : 0), y + (t ? gazeY : 0), color, 5, 10);
     }
     chain(color, 2, [68, 55], [71, 58], [77, 59], [80, 56]);
     dot(56, 54, rust, 7, 2);
@@ -242,6 +253,16 @@ function drawScene(t) {
   for (const [x, y, offset] of stars) {
     if (Math.abs(193 - x) < 62 || Math.sin(t + offset) < -0.63) continue;
     sparkle(Math.round(x), Math.round(y), offset > 9.2 ? 2 : 0, offset > 8 ? light : "#9b6944");
+  }
+  // A single streak crosses alternating sides of the skyline.
+  const elapsed = (t + 5) % 7;
+  if (elapsed < 0.95) {
+    const left = Math.floor((t + 5) / 7) % 2 === 0;
+    const x = Math.round(left ? 136 - elapsed * 108 : 356 - elapsed * 108);
+    const y = Math.round(6 + elapsed * 41);
+    for (let i = 1; i < 24; i++)
+      pixel(scene, x + i, y - i * 0.38, i < 6 ? sun : i < 14 ? rust : brown);
+    sparkle(x, y, elapsed < 0.72 ? 2 : 1, white);
   }
   const success = mood === "done";
   drawFace(mood, t);

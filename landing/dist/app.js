@@ -13,12 +13,14 @@ document.querySelectorAll("dialog").forEach((el) => {
 document.querySelectorAll("#setup .tabs button").forEach((b, i) => {
   b.onclick = () => {
     select(b);
-    $("pre").textContent = i
-      ? "claude plugin marketplace add andreyblck/morgan\nclaude plugin install morgan@morgan"
-      : 'git clone https://github.com/andreyblck/morgan.git\ncd morgan\ncodex plugin marketplace add "$PWD"\ncodex plugin add morgan@morgan';
-    $("#next").textContent = i
-      ? "Restart Claude Code and run /morgan:morgan."
-      : "Start a new Codex session and run $morgan:morgan.";
+    $("pre").textContent =
+      i === 0
+        ? "claude plugin marketplace add andreyblck/morgan\nclaude plugin install morgan@morgan"
+        : 'git clone https://github.com/andreyblck/morgan.git\ncd morgan\ncodex plugin marketplace add "$PWD"\ncodex plugin add morgan@morgan';
+    $("#next").textContent =
+      i === 0
+        ? "Restart Claude Code and run /morgan:morgan."
+        : "Start a new Codex session and run $morgan:morgan.";
     $("#clip").textContent = "Copy commands";
   };
   if (!i) b.click();
@@ -33,40 +35,177 @@ $("#clip").onclick = async () => {
   }
 };
 
-const descriptions = [
-  ["scope", "Agree on scope and measurable acceptance criteria."],
-  ["case", "Split the approved scope into testable work items."],
-  ["pull", "Implement a work item and test each change."],
-  ["clean", "Check the implementation against the agreed scope."],
-  ["camp", "Record current status and the next step."],
-  ["scout", "Research a specific question and recommend an approach."],
-  ["track", "Reproduce a bug and test competing explanations."],
-  ["aftermath", "Review an incident and save lessons for future sessions."],
-  ["pivot", "Change the scope and document the reason."],
-  ["qa", "Check UI behavior in a browser with Playwright."],
-  ["break", "Resume a saved investigation from its log."],
-  ["board", "Check tracker status against shipped and pending work."],
-  ["haul", "Work through issues that need no product decisions."],
-  ["sketch", "Extract tasks and timestamps from a recording."],
+// The examples are illustrative, like the billing walkthrough on the home page.
+const commands = [
+  [
+    "scope",
+    "Agree on what to build and how to tell when it works.",
+    "Add deploy previews to pull requests",
+    "Every open PR gets a preview URL. Closing the PR removes the environment.",
+  ],
+  [
+    "case",
+    "Split an approved scope into tasks with a test for each one.",
+    ".camp/scope.md",
+    "Three tasks for preview environments: build the branch, post a URL and clean up after merge.",
+  ],
+  [
+    "pull",
+    "Implement the next task and run its tests.",
+    "Keep the latest search results",
+    "Reversed the response order in a test. Only the newest query now updates the list.",
+  ],
+  [
+    "clean",
+    "Review the changes against the original acceptance criteria.",
+    "Verify the API migration",
+    "The web client uses v2, but the nightly importer still calls the retired endpoint.",
+  ],
+  [
+    "camp",
+    "Record what changed and where the next session should start.",
+    "",
+    "Next session: run the mobile layout checks. The desktop sidebar already passed.",
+  ],
+  [
+    "scout",
+    "Research a specific question and compare the trade-offs.",
+    "Compare polling and streaming for build logs",
+    "Build logs only flow one way. Try server-sent events and measure reconnects on long builds.",
+  ],
+  [
+    "track",
+    "Reproduce a failure and test competing explanations.",
+    "Why does search show stale results?",
+    "The response for “cat” arrived after “cats” and overwrote it. Reversing the response order reproduces the bug.",
+  ],
+  [
+    "aftermath",
+    "Review an incident and save a lesson for future sessions.",
+    "Review yesterday’s outage",
+    "The deploy passed its health check before the index was ready. Add a readiness check for search.",
+  ],
+  [
+    "pivot",
+    "Change an agreed plan and record why it changed.",
+    "Ship read-only mode before live editing",
+    "The release now covers viewing shared documents. Editing moves to the next milestone.",
+  ],
+  [
+    "qa",
+    "Check a user flow in the browser with Playwright.",
+    "Try the settings page on mobile",
+    "At 360px the keyboard covers Save. The form needs room to scroll while the keyboard is open.",
+  ],
+  [
+    "break",
+    "Resume an interrupted investigation from the working log.",
+    "import-timeout",
+    "The last session ruled out file size. Next, replay a CSV with a quoted newline.",
+  ],
+  [
+    "board",
+    "Compare tracker status with what actually shipped.",
+    "Audit the mobile release",
+    "The fix is merged but absent from the latest mobile build. Leave the issue open.",
+  ],
+  [
+    "haul",
+    "Work through a queue of tasks that need no product decisions.",
+    "Handle ready docs issues",
+    "Updated two outdated setup guides. The change to supported versions needs a maintainer’s decision.",
+  ],
+  [
+    "sketch",
+    "Turn a recording into tasks with timestamps and supporting frames.",
+    "onboarding-review.mp4",
+    "03:12 · Show the workspace name before joining. The recording shows two invitations with identical labels.",
+  ],
 ];
-document.querySelectorAll("#catalog .tabs button").forEach((b, i) => {
-  b.onclick = () => {
-    select(b);
-    $("#catalog ul").innerHTML = descriptions
-      .map(
-        ([name, description]) =>
-          "<li><code>" +
-          (i ? "/" : "$") +
-          "morgan:" +
-          name +
-          "</code><span>" +
-          description +
-          "</span></li>"
-      )
-      .join("");
-  };
-  if (!i) b.click();
+const commandTitles = {
+  scope: "Define the goal",
+  case: "Plan the work",
+  pull: "Implement",
+  clean: "Verify",
+  camp: "Hand off",
+  scout: "Research",
+  track: "Debugging",
+  aftermath: "Incident review",
+  pivot: "Change direction",
+  qa: "Browser testing",
+  break: "Resume work",
+  board: "Audit the tracker",
+  haul: "Batch work",
+  sketch: "From video",
+};
+const groups = ["Core workflow", "More workflows"];
+const selectors = [...document.querySelectorAll("#catalog .tabs button")];
+const commandButtons = [];
+let currentCommand,
+  toolIndex = 0;
+const motionOK = matchMedia("(prefers-reduced-motion: no-preference)");
+function reveal(panel) {
+  if (!motionOK.matches || !panel.closest("dialog[open]")) return;
+  for (const part of panel.children) {
+    part.animate(
+      [
+        { opacity: 0.25, transform: "translateY(5px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 240, easing: "ease-out" }
+    );
+  }
+}
+function showExample() {
+  const [name, , task] = currentCommand;
+  $("#exampleText").textContent =
+    (toolIndex === 0 ? "/" : "$") + "morgan:" + name + (task ? " " + task : "");
+  $("#copyExample").textContent = "Copy";
+}
+function chooseCommand(i) {
+  currentCommand = commands[i];
+  const [name, description, , result] = currentCommand;
+  commandButtons.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+  $("#commandGroup").textContent = commandTitles[name];
+  $("#commandName").textContent = "/" + name;
+  $("#purpose").textContent = description;
+  $("#result").textContent = result;
+  showExample();
+  reveal($("#commandPreview"));
+}
+commands.forEach(([name], i) => {
+  if (i === 0 || i === 5) {
+    const heading = document.createElement("div");
+    heading.className = "micro";
+    heading.textContent = groups[Number(i >= 5)];
+    $("#commandList").append(heading);
+  }
+  const button = document.createElement("button");
+  button.textContent = "/" + name;
+  button.onclick = () => chooseCommand(i);
+  commandButtons.push(button);
+  $("#commandList").append(button);
 });
+selectors.forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      select(b);
+      toolIndex = i;
+      showExample();
+    })
+);
+chooseCommand(6);
+selectors[0].click();
+$("#copyExample").onclick = async () => {
+  const example = $("#exampleText");
+  try {
+    await navigator.clipboard.writeText(example.textContent);
+    $("#copyExample").textContent = "Copied";
+  } catch {
+    window.getSelection().selectAllChildren(example);
+    $("#copyExample").textContent = "Selected";
+  }
+};
 $("#commands").onclick = () => $("#catalog").showModal();
 if (!navigator.platform.includes("Mac")) $("kbd").textContent = "Ctrl K";
 document.addEventListener("keydown", (e) => {
@@ -82,57 +221,64 @@ const team = [
     "Charles",
     "Research & review",
     "Checks the code against the request and follows dependencies to find the other places a change will affect.",
-    "The worker now sends a stable key, but checkout still generates a random one. The first retry will charge again.",
+    "The app uses v2, but the nightly importer still reads v1. Retiring the endpoint tonight would break tomorrow’s sync.",
     "#ffaf51",
     ["0010100", "0111110", "1101011", "1111111", "0100010", "0111110", "0100010"],
+    "API migration",
   ],
   [
     "Hosea",
     "Debugging",
     "Reproduces a failure, tests competing explanations and identifies the evidence that would disprove each one.",
-    "The gateway captured the payment before we lost the reply. Drop the response after capture to reproduce it.",
+    "I slowed down the first request. Now “cat” arrives after “cats” and replaces the newer results every time.",
     "#a9c6ff",
     ["0011100", "0111110", "1100011", "1011101", "1100011", "0111110", "0011100"],
+    "Search race",
   ],
   [
     "Sadie",
     "Security & operations",
     "Reviews permissions, failure handling and what the team can recover if a release goes wrong.",
-    "Pausing retries limits new duplicates. The 12 existing charges still need reconciliation.",
+    "The previous app version still reads this column. Keep it until we know the new release can stay up.",
     "#f48a81",
     ["1000001", "1100011", "1111111", "1001001", "1111111", "0101010", "1000001"],
+    "Release recovery",
   ],
   [
     "Dutch",
     "Strategy & risk",
     "Compares options, trade-offs and longer-term costs. You make the final decision.",
-    "An order ID can block a legitimate second card after a decline. Use the payment ID instead.",
+    "Build logs only travel one way. Try a stream first. A two-way connection makes sense if users need to send input.",
     "#c4adff",
     ["0001000", "0011100", "0111110", "1101011", "1111111", "1011101", "0010100"],
+    "Real-time logs",
   ],
   [
     "Lenny",
     "Architecture",
     "Traces module boundaries and finds where a new behavior belongs in the existing code.",
-    "Both callers need one persisted payment ID. Generating it in the worker loses it on restart.",
+    "The browser and desktop app resolve conflicts differently. Put the merge rules in the shared document model.",
     "#80d6bd",
     ["1010101", "1111111", "1000001", "1010101", "1111111", "0111110", "1100011"],
+    "Offline editing",
   ],
   [
     "Mary-Beth",
     "Product & clarity",
     "Challenges assumptions about who needs the feature and checks whether the interface communicates its consequences.",
-    "A timeout leaves the payment unresolved. Showing Try again can prompt another purchase.",
+    "Both buttons say Join. Show the workspace name so someone with two invitations knows which team they’re joining.",
     "#ffcb87",
     ["0100010", "1110111", "0111110", "1101011", "1111111", "0111110", "1010101"],
+    "Team invitations",
   ],
   [
     "Tilly",
     "Visual QA",
     "Uses Playwright when connected to check interactions, layout and keyboard access in the browser.",
-    "The pending state survived a reload. When the payment cleared, I saw exactly one receipt.",
+    "At 360px the keyboard covers Save. I can type a display name, but I can’t submit it without hiding the keyboard.",
     "#99cafa",
     ["0001000", "0111110", "1111111", "1000001", "1011101", "1111111", "0110110"],
+    "Mobile layout",
   ],
 ];
 const glyph = (color, rows) =>
@@ -149,7 +295,21 @@ const glyph = (color, rows) =>
     )
     .join("") +
   "</svg>";
-team.forEach(([name, role, brief, finding, color, rows], i) => {
+// Reuse the pixel artwork without running another animation loop.
+document.documentElement.style.setProperty("--sky", "url(" + sky.toDataURL() + ")");
+drawFace("idle", 0);
+$("#mini").getContext("2d").drawImage(computer, 0, 0);
+$("#guideBot").getContext("2d").drawImage(computer, 0, 0);
+const relatedCommands = [
+  ["clean", "scout"],
+  ["track", "break"],
+  ["clean", "aftermath"],
+  ["pivot", "scope"],
+  ["case", "pull"],
+  ["scope", "sketch"],
+  ["qa", "clean"],
+];
+team.forEach(([name, role, brief, finding, color, rows, topic], i) => {
   const icon = glyph(color, rows);
   $("#portraits").insertAdjacentHTML("beforeend", icon);
   const b = document.createElement("button");
@@ -157,42 +317,32 @@ team.forEach(([name, role, brief, finding, color, rows], i) => {
   $("#names").append(b);
   b.onclick = () => {
     select(b);
+    $("#people").style.setProperty("--tint", color);
+    $("#serial").textContent = "Agent 0" + (i + 1) + " / 07";
     $("#portrait").innerHTML = icon;
+    $("#related").replaceChildren(
+      ...relatedCommands[i].map((command) => {
+        const button = document.createElement("button");
+        button.textContent = "/" + command + " ↗";
+        button.onclick = () => {
+          $("#people").close();
+          chooseCommand(commands.findIndex(([key]) => key === command));
+          $("#catalog").showModal();
+          commandButtons[commands.indexOf(currentCommand)].focus({ preventScroll: true });
+        };
+        return button;
+      })
+    );
+    reveal($("#profile"));
     $("#person").textContent = name;
     $("#job").textContent = role;
     $("#brief").textContent = brief;
+    $("#reviewTopic").textContent = "Example · " + topic;
     $("#finding").textContent = "“" + finding + "”";
   };
   if (!i) b.click();
 });
 $("#agents").onclick = $("#team").onclick = () => $("#people").showModal();
-$("#workflow").onclick = () => $("#process").showModal();
-const flow = [
-  [
-    "scope Prevent duplicate charges",
-    "Agree on one capture per payment while allowing a new card after a decline. Save the criteria in .camp/scope.md.",
-  ],
-  ["case", "Break the approved behavior into storage, UI and test changes in .camp/case.md."],
-  [
-    "pull",
-    "Implement the next item using existing project patterns. Run tests as the code changes.",
-  ],
-  [
-    "clean",
-    "Replay a timeout, restart the worker and test a different card after a decline. Check the results against the original scope.",
-  ],
-  [
-    "camp",
-    "Record the latest state and next action in the project handoff. Save unfinished work in .camp/.",
-  ],
-];
-$("#flow").innerHTML = flow
-  .map(
-    ([command, description]) =>
-      "<li><code>" + command + "</code><span>" + description + "</span></li>"
-  )
-  .join("");
-
 $("#all").onclick = () => $("#commands").click();
 $("#memory").onclick = () => $("#storage").showModal();
 
@@ -745,3 +895,7 @@ reduced.addEventListener("change", () => {
   show(index);
 });
 show(0);
+
+// Open a shared view directly on first load.
+if (location.hash === "#agents") $("#agents").click();
+if (location.hash === "#commands") $("#commands").click();
