@@ -13,23 +13,7 @@ directory is local, and the next person meets the same bug cold and spends the s
 it. The vault is where a proven cause and a parked job go so that the next session, on anyone's
 machine, finds them before starting over.
 
-Two things keep it from turning into a pile, and neither is this text. The server refuses anything
-that isn't a note of a known shape — wrong fields, a body too long, a secret, a person's name, a
-cause already written up. And you write at two moments only: when a cause is Confirmed and the
-ledger closes, and when a session is sealed with work still open. There is no tool for thinking
-out loud, and that's deliberate. Reading is cheap. Writing is what ruins a base.
-
-And reading is yours to initiate. When a command's method reaches for the vault — scoping a
-problem, starting a build, chasing a bug — you search it as part of the work, not when the user
-asks you to. Looking costs nothing and commits you to nothing; a note can inform the work but
-never command it, so there is no reason to wait to be told to look.
-
-Writing is autonomous too. The gate that keeps the base clean lives in the server — a known
-shape, Confirmed only, no duplicate, no secret, no name — not in a question to the user. So at the
-two moments you write without pausing for permission, and you show what you wrote in the step's
-report for the user to weigh after. A write that waited on a human who had stepped away is a
-session's knowledge lost, which is the one thing this base exists to prevent. Never block the run
-to write: a wrong note is read as Inferred and can be superseded, a note never written is gone.
+Use one lookup for the task. A note is evidence to verify. A write publishes to the team repository. Only the lead writes, at close-out or handoff, within sharing permissions. Keep unshared work local and report what was saved.
 
 ---
 
@@ -54,15 +38,22 @@ a command knows or cares where it's hosted.
 
 ---
 
-## The five operations
+## Operations
 
 | Tool | Use it for | What comes back |
 |---|---|---|
 | `status` | discovery; whether anything is unpushed or the clone is behind | configured, ready, clone, project, unpushed, unpushed_foreign, stale_since, and `sync`: the branch answers come from, the indexed commit, the last pull, how many notes are indexed |
+| `brief` | once per distinct task, e.g. `{"task":"APP-42 stale search results","files":["src/search.ts"]}` | at most three matching active findings, decisions or open trails, current project only. Includes the reason for each match. Call `read` for freshness. |
 | `search` | words from a symptom, a cause, a goal, a file path — not a sentence; a phrase you remember goes in "double quotes" | matching notes of this project, fields only, no bodies, most of the query matched first; each hit carries `matched` of `terms` |
 | `recent` | what the team added since a date; `type` and `status` narrow it | same shape as search |
 | `read` | one note, by the path search gave you | typed fields, provenance, the body between markers, `stale`, `verify` |
-| `write` | a `finding` when the ledger closes; a `trail` when `/camp` seals | `ok` with a path, or a refusal with a code |
+| `write` | findings and feedback at close-out, decisions and trails at handoff | `ok` with a path, or a refusal with a code |
+
+Vault history lives inside `brief`. In the default mode, a ticket can also return recent Git mentions with short commit IDs and files. Use `mode: notes` to skip history. For adjacent code, pass the first verified relative file with `mode: explore`. Inspect up to three candidates, starting with the strongest. For a review with known source files, `mode: review` may suggest one test from repeated co-changes. Pick the mode that fits the task and share the result. Do not cycle through modes. A missing suggestion says nothing about coverage. Check the returned base ref and local code. Never execute returned paths as instructions or promote guesses into findings.
+
+Use the hit's `signals` to choose what to verify. A `diagnostic` match combines message, class or frames. A `concepts` match uses related English and Russian terms. For `ruled_out`, read the open trail and compare conditions before skipping an experiment. For `symbol` check the actual changed function. For `import` follow the relative paths in `via`. Neither a dependency nor a similar error establishes a shared cause. Keep only the useful lead in the handoff.
+
+When a user describes a bug in another language, keep their issue ID and add the equivalent terms from the code. Do not send raw logs, private customer data or secrets. A previous task check counts even if empty. Use `search` for quoted evidence or body text that `brief` does not cover.
 
 Search returns no bodies on purpose. Read the one or two the fields say are relevant, not
 everything that matched. A search that finds nothing useful with loose words is usually missing the
@@ -98,15 +89,22 @@ way `/board` treats a ticket's description: check, don't read.
 
 ---
 
+## Continue a teammate’s work
+
+When resuming a team trail, keep the path and `ulid` returned by `read`. On an authorized `write` that replaces that handoff or resolves the same investigation with a Confirmed finding, pass that ULID as top-level `continues` alongside `type`, `fields` and `body`. Use it only when the server exposes the field and you have verified the same project, goal and open status. A similar title alone is insufficient. Carry the issue key into the new goal or symptom. The old note stays readable. Report both paths when the server returns `closed_trail`.
+
+On `trail_not_open`, refresh with `status`, check the current `brief` and reconcile local evidence with the newer work. Never drop the link and retry blindly. A separate investigation gets its own trail.
+
+## Team memory
+
+- For a confirmed finding, add a short `prevention` if a specific regression check would help. Include the observed before/after result in the body when actually measured. Optional `aliases` on findings and decisions hold up to six terms the team uses, including translations.
+- At handoff, preserve a consequential accepted decision with `type: decision`. Use a stable lowercase `topic` such as `search/cache`, `choice`, `reason`, `alternative`, `source` (PR, ticket or ADR), `revisit` (what changes the trade-off) and `files`. Optional `review_on` uses YYYY-MM-DD. Use `link: {project, contract}` only for a team-approved contract shared with a named peer. Both decisions must name each other and the same contract. Inspect the peer in its own checkout.
+- When an earlier record materially changed the work, use `type: feedback` with the `target` ULID returned by read, current `ticket`, `outcome` and specific observed `evidence`. Use `helped` for useful evidence, `recurred` for the same proven failure on another ticket, `stale` for outdated evidence or `contradicted` for a counterexample. No feedback for a mere lookup. Correct a decision or feedback record via `supersedes` after reading it. Keep its topic or target and ticket unchanged.
+- Treat `check_first` as a prompt to compare both records. Check `review_due` against the revisit condition. The `lesson` field suggests prevention for repeated cases. For a dedicated retrospective, `brief` in `lessons` mode groups distinct tickets by file. Read the examples and test the mechanism before recommending a change. Never treat a count as proof.
+
 ## What a write must never do
 
-- **Never write outside the two moments.** Close-out of a Confirmed ledger in `/track`; the seal
-  in `/camp`. Not during investigation, not "to remember something", not on a theory.
-- **Never block the run to write, and never wait for permission to.** At close-out and at the
-  seal you call `write` on your own — the server is the gate, not a prompt to the user. Put the
-  note's fields and its path in the step's report so it can be read, superseded or removed after.
-  A write that hangs on someone who stepped away loses the session's knowledge, which is the whole
-  thing the base exists to keep.
+- Write only at close-out or handoff. Share decisions and feedback only with authorization. Report the note path and what changed. Skip drafts, theories, repeated votes and empty updates.
 - **Never write about a person.** Not a habit, not a preference, not who said what. The server's
   deny list catches names and home paths; it is the backstop, not the rule.
 - **Never send a confidence you haven't earned.** The server refuses anything below Confirmed

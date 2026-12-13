@@ -12,7 +12,7 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 ```
 
 engineering discipline for Codex
-0.3.1 · 15 skills · 7 roles · 16 references · optional Vault server
+0.4.0 · 15 skills · 7 roles · 16 references · optional Vault server
 
 *  *  *
 

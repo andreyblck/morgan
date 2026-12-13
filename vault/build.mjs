@@ -3,8 +3,9 @@
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['src/server.ts'],
-  outfile: '../plugin/vault/server.mjs',
+  entryPoints: ['src/server.ts', 'src/session.ts'],
+  outdir: '../plugin/vault',
+  outExtension: { '.js': '.mjs' },
   bundle: true,
   platform: 'node',
   format: 'esm',

@@ -134,7 +134,7 @@ The user may want more. Keep the data updated as things change — commands, str
 
 For projects that need session history, maintain a single log file. Prepend new entries at the top — newest first.
 
-**File:** `docs/context.md` or similar.
+Keep an existing history location. For new local history use `.camp/history/context.md`. Ask before promoting it to a committed location such as `docs/context.md`. Read history only to resolve a specific question.
 
 **Entry format:**
 
@@ -197,7 +197,7 @@ It earns its own file because the most useful part of unfinished work never reac
 
 **Read on resume.** This is the file `/break <task>` loads to put the next agent back on the trail, and the file skill recovery scans to surface open work at session start. Keep **Open / untried** honest — on a cold start it's read first.
 
-Find the parked jobs by matching on the section, so the cost is the number of open trails and not the size of the directory:
+Recovery rebuilds summaries from the logs. Never rely on a cached `.camp/index.md` alone. If the helper is unavailable, find the parked jobs by matching on the section, so the cost is the number of open trails and not the size of the directory:
 
 ```bash
 find .camp -maxdepth 1 \( -name 'track-*.md' -o -name 'trail-*.md' \) 2>/dev/null \

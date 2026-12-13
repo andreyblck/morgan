@@ -20,7 +20,7 @@ You're picking up work that was parked — a debugging trail or a job paused mid
 Before you do anything else, in this order:
 
 1. Read [Morgan](../morgan/SKILL.md) in workflow mode. Resolve all references/ and templates/ paths below from that file’s directory.
-2. Read `references/handing-off.md`. That's the method this command runs on — you can't execute the process below without it. Read it now even if you loaded the skill or other references earlier in this session: each command runs on its own, and what's already in context is not this.
+2. Read `references/handing-off.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If tools from the `morgan-vault` MCP server are present, also read `references/vault.md`. A parked job may be a teammate's, read from the vault rather than `.camp/`, and that reference is what says how far to trust it; don't resume a vault trail without it.
 
 Don't start the work until they're read.
@@ -39,11 +39,11 @@ If no task was specified, STOP and ask the user: Which job are we picking up? Gi
 
 ### 1. Find the log
 
-`.camp/` is the index — the log is found by scanning it, not by reading a pointer somewhere else. Resolve the argument to a file:
+`.camp/` is the index — the log is found by scanning it, not by reading a pointer somewhere else. For a list run `node "<Morgan skill directory>/camp-index.mjs" --all` from the project root. On failure use the scan in `handing-off`. Always resume from the actual log. Resolve the argument to a file:
 
 - **A path** (`.camp/track-foo.md`) — read that file directly.
 - **A slug or task name** — glob `.camp/` for a match (`.camp/*<slug>*.md`). Prefer in-flight working logs (`track-<slug>.md`, `trail-<slug>.md`) over governing docs (`scope.md`, `case.md`).
-- **No match in `.camp/`, and a vault is connected** (`vault` reference) — the job may be a teammate's. `search type=trail status=open` for the slug, and `read` the one that matches. A trail from the vault is resumed the same way as a local one, with one difference that matters: it's another developer's claim, so everything in step 3 applies harder.
+- **No match in `.camp/`, and a vault is connected** (`vault` reference) — the job may be a teammate's. Check the task’s `brief` for an open trail. If needed, use `search type=trail status=open` for the slug. Use `read` to confirm the exact goal and current status. Carry its returned ULID and path into the resumed log for a future handoff. A trail from the vault is resumed the same way as a local one, with one difference that matters: it's another developer's claim, so everything in step 3 applies harder.
 - **No match anywhere** — say so plainly. List the open in-flight logs in `.camp/` (any with a non-empty **Open / untried**), and the open team trails if a vault is connected, so the user can pick. If there's no trail to resume at all, this isn't the command — send them to `$morgan:track` for a fresh bug or `$morgan:scope` for new work.
 - **Several match** — show them and ask which.
 

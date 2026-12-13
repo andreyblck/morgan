@@ -41,6 +41,8 @@ test('owner scope: a foreign owner behaves as no vault — status not configured
     const s = await srv.tool('search', { query: 'anything' });
     assert.equal(s.ok, false);
     assert.equal(s.code, 'not_configured', JSON.stringify(s));
+    const brief = await srv.tool('brief', { task: 'APP-42' });
+    assert.equal(brief.code, 'not_configured');
     // Out of scope means the vault is never even cloned for this project.
     const vaultDir = join(fx.data(), 'vault');
     const clones = existsSync(vaultDir) ? readdirSync(vaultDir).filter((e) => statSync(join(vaultDir, e)).isDirectory()) : [];

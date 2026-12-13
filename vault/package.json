@@ -10,10 +10,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test test/*.test.ts",
-    "test:bundle": "VAULT_TEST_ENTRY=bundle node --import tsx --test test/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
+    "test:bundle": "VAULT_TEST_ENTRY=bundle node --import tsx --test --test-concurrency=1 test/*.test.ts",
     "build": "node build.mjs",
-    "check": "npm run typecheck && npm run test && npm run build && npm run test:bundle && git diff --exit-code -- ../plugin/vault/server.mjs"
+    "check": "npm run typecheck && npm run test && npm run build && npm run test:bundle && git diff --exit-code -- ../plugin/vault/"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

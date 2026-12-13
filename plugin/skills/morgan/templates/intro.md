@@ -12,7 +12,7 @@ $$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
 ```
 
 engineering discipline for Claude Code
-0.3.1 · 1 skill · 14 commands · 7 agents · 16 references · 1 server
+0.4.0 · 1 skill · 14 commands · 7 agents · 16 references · 1 server
 
 *  *  *
 

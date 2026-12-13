@@ -7,13 +7,31 @@
 [![Morgan billing demo. All 100 retries produced one charge in staging. Sadie flags 12 earlier duplicate charges that still need review.](docs/morgan.png)](https://morgan.andreyblack.com)
 
 <details>
-<summary>More guides · v0.3.1 alpha · MIT</summary>
+<summary>More guides · v0.4.0 alpha · MIT</summary>
 
 [Customize Morgan](#make-it-yours) · [Update](#updating) · [Contribute](DEVELOP.md) · [Legal & attribution](#legal--attribution) · [License](LICENSE)
 
 </details>
 
 ## Install
+
+### Claude Code
+
+```bash
+claude plugin marketplace add andreyblck/morgan
+claude plugin install morgan@morgan
+claude plugin list          # expect: morgan@morgan — Status: ✔ enabled
+```
+
+Restart any active Claude Code session so the commands appear in autocomplete. Then, in any project:
+
+```
+/morgan:morgan
+```
+
+Loads the skill, prints the banner, glances at git state, surfaces patterns from past `/aftermath` runs, proposes a next action.
+
+> Use the `claude plugin` **CLI** from your shell — not the in-session `/plugin` manager; it's a UI, and your arguments don't reach it cleanly.
 
 ### Codex
 
@@ -60,24 +78,6 @@ Codex keeps its own approval settings. The Claude auto-approval hook stays in th
 Edit the sources under `plugin/`, then run `node scripts/build-codex.mjs` and include the generated `codex-plugin/` files in the change. Run `python3 scripts/test-codex.py` to check for stale output, install into a temporary Codex home and test discovery and Vault startup.
 
 </details>
-
-### Claude Code
-
-```bash
-claude plugin marketplace add andreyblck/morgan
-claude plugin install morgan@morgan
-claude plugin list          # expect: morgan@morgan — Status: ✔ enabled
-```
-
-Restart any active Claude Code session so the commands appear in autocomplete. Then, in any project:
-
-```
-/morgan:morgan
-```
-
-Loads the skill, prints the banner, glances at git state, surfaces patterns from past `/aftermath` runs, proposes a next action.
-
-> Use the `claude plugin` **CLI** from your shell — not the in-session `/plugin` manager; it's a UI, and your arguments don't reach it cleanly.
 
 ---
 
@@ -142,6 +142,10 @@ When the work needs another lens, the commands route to seven specialist sub-age
 
 ## What it leaves behind
 
+Morgan reuses complete, unchanged references while they remain visible in the session. After compaction it reloads the active method. UI work loads the common design checks and relevant topics. New screens and comprehensive reviews load all eight topics.
+
+Recovery scans local trails with the bundled Node helper and shows the three most recent open jobs plus a total. On `/camp` it can refresh an ignored `.camp/index.md`. The logs remain authoritative. Existing user indexes are preserved. Optional local session history lives in `.camp/history/context.md`.
+
 Each command writes to `.camp/` in your repo — gitignored, survives across sessions. `/aftermath` also appends a three-to-four-line entry to `.camp/lessons.md`: cross-session memory the skill reads on every session start, surfacing a past pattern when the current work resembles one. A job paused mid-flight leaves an **in-flight working log** in `.camp/` — what was tried, what's ruled out, what's still open; `/break` (or the next session's recovery scan of `.camp/`) picks it back up from there. `/board` leaves a dated audit trail — ground truth, per-issue verdicts and ruled-out theories. `/haul` leaves a dated run log with the queue table and the evidence per issue, plus an in-flight log for anything it ejected; with `--fleet` or `--to`, that log becomes a ledger — per-issue state, probe evidence, judgement calls, and replies drafted for your go. `/sketch` leaves `.camp/sketch-<slug>/` — the report and the frames it cites; frames show whatever was on screen, so keep them out of git. Add `.camp/` to your `.gitignore`; when something deserves a permanent home (`docs/`, ADRs, runbooks), you decide where it goes.
 
 ---
@@ -156,8 +160,19 @@ The plugin ships its own MCP server (a committed bundle in `plugin/vault/`); it 
 
 ### When morgan reads and writes it
 
-- **Reads** — on its own, as part of the work: `/scope` and `/pull` search it for findings about the files in hand before starting; `/track` looks up a cause by symptom; `/break` opens a teammate's parked trail; recovery lists open team trails at session start. It doesn't wait to be asked to look.
-- **Writes** — at two moments only, and on its own: when `/track` confirms a cause (a **finding**), and when `/camp` seals work still in motion (a **trail**). It writes without stopping to ask, and shows what it wrote in the step's report — a note that waited on a human who'd stepped away is a session's knowledge lost, which is the one thing the vault exists to prevent.
+Morgan checks for related work once per task. The lead passes relevant evidence to the seven specialists, including when a lookup found nothing. A specialist missing that context can use `brief` and `read` directly. The roles have no Vault write tool.
+
+1. **Find the right lead.** For “APP-42 shows old search results”, `brief` ranks exact issue keys, repository paths and distinctive words. It returns up to three active findings, decisions or open investigations in this project. Keep the ticket key and include terms from the code when asking in another language.
+2. **Verify it.** Read a promising note, check whether the code changed and reproduce the behavior locally. If that changes the plan, cite the note and the local evidence.
+3. **Hand it off.** Use `/camp` to save unfinished work, including the next test. A teammate can resume it with `/break`. When the team replaces a handoff or confirms its cause in `/track`, linking the exact prior trail closes it in the same commit. Old notes remain readable.
+
+**Search by symptom.** Give Morgan a short error and a function name, or a file under review. Vault can match earlier diagnostics, point out experiments a teammate already ruled out and trace local imports to relevant notes. [How matching works](vault/README.md#hybrid-search)
+
+**Vault history** connects a ticket to recent local Git commits even when nobody wrote a note. Give Morgan a source file and it can suggest related code or a test that changed alongside it. These are leads to verify. [Modes and offline evaluation](vault/README.md#vault-history)
+
+**Team learning.** A decision keeps the rationale, rejected alternative and trigger for review. Feedback links a verified reuse or counterexample to the original note. Ask Morgan to compare recurring incidents in a file and it can show the cases behind a proposed regression test. [Examples and sharing rules](vault/README.md#team-memory)
+
+Claude Code receives a short reminder at session start for configured projects. The reminder reads no notes. The lead writes team notes at the two workflow points above and reports the result. Codex requires authorization to share. Without a Vault, work stays in `.camp/`.
 
 ### Set it up once (for a team)
 

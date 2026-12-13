@@ -12,14 +12,15 @@ export interface GitResult {
  * so nothing read from a note or a query can become a flag or a second command.
  * Callers put `--` before any path they pass.
  */
-export function git(args: string[], cwd: string): Promise<GitResult> {
+export function git(args: string[], cwd: string, options: { localOnly?: boolean; timeout?: number } = {}): Promise<GitResult> {
   return new Promise((resolve) => {
     execFile(
       'git',
       args,
       {
         cwd,
-        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C' },
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', ...(options.localOnly ? { GIT_NO_LAZY_FETCH: '1' } : {}) },
+        timeout: options.timeout ?? 0,
         maxBuffer: 16 * 1024 * 1024,
       },
       (error, stdout, stderr) => {

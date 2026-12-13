@@ -1,9 +1,11 @@
+import { memoryFields, type MemoryFields } from './memory.js';
+import { BriefIndex } from './brief.js';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { listNotes, type StoredNote } from './findings.js';
 import { KINDS } from './schema/index.js';
 
-export interface IndexedNote {
+export interface IndexedNote extends MemoryFields {
   path: string;
   type: string;
   project: string;
@@ -106,13 +108,35 @@ export class Index {
     return this.unavailable;
   }
 
+  private snapshot: IndexedNote[] = [];
+  private epoch = 0;
+  get generation(): number { return this.epoch; }
+
+  findingsFor(project: string) {
+    return this.snapshot.filter(n => n.project === project && n.path.startsWith('projects/' + project + '/findings/')
+      && n.type === 'finding' && n.status === 'active');
+  }
+  private briefs = new Map<string, BriefIndex>();
+
+  brief(project: string, task: string, files?: string[], limit?: number, cross = false, code?: import('./signals.js').CodeContext) {
+    let index = this.briefs.get(project);
+    if (!index) {
+      index = new BriefIndex(this.snapshot, project);
+      this.briefs.set(project, index);
+    }
+    return index.query(task, files, limit, cross, code);
+  }
+
   rebuild(notes: IndexedNote[]): void {
+    this.epoch++;
+    this.snapshot = notes.filter(n=>n.path.startsWith('projects/'+n.project+'/'));
+    this.briefs.clear();
     if (!this.db) return;
     this.db.exec('DELETE FROM notes');
     const ins = this.db.prepare(
       'INSERT INTO notes (path, type, project, status, author, created, sha, files_json, title, cause, files, body) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
     );
-    for (const n of notes) {
+    for (const n of this.snapshot) {
       ins.run(n.path, n.type, n.project, n.status, n.author, n.created, n.sha, JSON.stringify(n.files), n.title, n.cause, n.files.join(' '), n.body);
     }
   }
@@ -149,6 +173,7 @@ export class Index {
       where.push('project = ?');
       args.push(q.project);
     }
+    if(!q.type) where.push("type != 'feedback'");
     if (q.type) {
       where.push('type = ?');
       args.push(q.type);
@@ -185,6 +210,7 @@ export class Index {
       where.push('project = ?');
       args.push(opts.project);
     }
+    if(!opts.type) where.push("type != 'feedback'");
     if (opts.type) {
       where.push('type = ?');
       args.push(opts.type);
@@ -217,7 +243,9 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 export function toIndexed(n: StoredNote): IndexedNote {
   const fm = n.frontmatter;
   const type = str(fm.type);
+  const memory=memoryFields(type,fm);
   return {
+    ...memory,
     path: n.path,
     type,
     project: str(fm.project),
@@ -225,8 +253,8 @@ export function toIndexed(n: StoredNote): IndexedNote {
     author: str(fm.author),
     created: str(fm.created),
     sha: str(fm.sha),
-    title: type === 'trail' ? str(fm.goal) : str(fm.symptom),
-    cause: str(fm.cause),
+    title: type === 'trail' ? str(fm.goal) : memory.decision?.choice ?? memory.feedback?.ticket ?? str(fm.symptom),
+    cause: memory.decision?.reason ?? memory.feedback?.evidence ?? str(fm.cause),
     files: Array.isArray(fm.files) ? fm.files.map(String) : [],
     body: n.body,
   };

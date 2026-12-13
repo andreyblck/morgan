@@ -29,12 +29,12 @@
 
 set -u
 
-BASELINE=11
+BASELINE=10
 
 fail=0
 uncited=0
 
-allrefs=$(find plugin/skills/morgan/references -name '*.md' -exec basename {} .md \; | sort)
+allrefs=$(find plugin/skills/morgan/references -maxdepth 1 -name '*.md' -exec basename {} .md \; | sort)
 
 for f in plugin/commands/*.md; do
   cmd=$(basename "$f" .md)

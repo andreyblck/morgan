@@ -1,3 +1,4 @@
+import { HistoryIndexCache } from './history.js';
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { collectNotes, Index } from './index.js';
@@ -30,6 +31,7 @@ export class Sync {
   private indexedHead: string | null = null;
   private indexedCount = 0;
   readonly index = new Index();
+  readonly history = new HistoryIndexCache();
 
   constructor(
     private readonly repo: Repo,

@@ -21,7 +21,7 @@ The session is ending — or a milestone just landed — and the next agent star
 Before you do anything else, in this order:
 
 1. Load the `morgan` skill.
-2. Read `references/handing-off.md`. That's the method this command runs on — you can't execute the process below without it. Read it now even if you loaded the skill or other references earlier in this session: each command runs on its own, and what's already in context is not this.
+2. Read `references/handing-off.md`. The process requires each applicable file in full. Reuse only the identical file from this installation if still fully visible and known unchanged in this session. After compaction, partial reads, changes or doubt, read it again. A summary or another command's method never counts.
 3. If tools named `mcp__plugin_morgan_vault__*` are present, also read `references/vault.md`. It governs how an in-flight trail reaches the rest of the team; the step below that writes one can't be run without it.
 
 Don't start the work until they're read.
@@ -44,10 +44,11 @@ Check the conversation for significant work products that exist only in context:
 
 - Formulas (scope, success criteria, approach).
 - Scout findings and recommendations.
-- Decisions and rationale.
+- Decisions and rationale. With authorization to share, preserve an accepted choice that constrains future work as a Vault decision. Include the source and when to revisit it. Skip unchanged decisions.
 - Architecture or design work.
 - Root cause analyses.
 - **In-flight narrative** — on work still moving: what was tried, what it produced, what's ruled out, what's still open. Not a finished product, so it's the first thing to slip. If a `/track` ledger exists, it's already captured; otherwise seal it to `.camp/trail-<slug>.md` in the in-flight working log format (see `handing-off`). **If a vault is connected** (`vault` reference), the trail is also the team's to pick up: once it's in `.camp/`, `write` a `trail` note on your own so another developer can `/break` it — don't pause for permission; the server is the gate. The `.camp/` copy stays the source — it survives when the vault can't take the write — so on `not_configured`, `project_unknown` or a refusal, keep it and say in the report that the team copy didn't land. Show the six sections and the written note's path in the seal report for the team to read after; never hold the seal waiting for a yes.
+- When handing off a resumed team trail, retain the ticket key in the goal. Follow the Vault continuation rules to replace the exact open trail you read. Include the next experiment and what would disprove the current hypothesis.
 - Anything that took substantial effort to produce.
 
 **For each unpersisted item:** ask the user — "This exists only in conversation. Want me to save it?" Default to `.camp/` if they don't specify a location. Don't assume. Don't skip. Don't batch them — name each one specifically.
@@ -76,7 +77,9 @@ Update the project root `CLAUDE.md` with current state:
 - **Commands** — verify these still work. Update if anything changed.
 - **Structure** — update if files or directories changed.
 
-Keep it minimal. The next agent can explore — they need a launchpad, not a journal.
+Replace superseded Morgan status in place. Preserve standing rules and user-authored material. If session history matters, use the existing log or `.camp/history/context.md` for new local entries. Never relocate existing records automatically.
+
+After sealing local trails, run `node "<Morgan skill directory>/camp-index.mjs" --write` from the project root if .camp exists. This refreshes the disposable index only in ignored storage. On failure keep the logs, report the gap and use the scan in `handing-off`.
 
 ### 4. Close out
 

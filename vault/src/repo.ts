@@ -9,7 +9,8 @@ const PUSH_ATTEMPTS = 5;
 
 export type RepoError = {
   ok: false;
-  code: 'clone_dirty' | 'clone_needs_reconcile' | 'pull_failed' | 'committed_not_pushed' | 'lock_timeout' | 'unsafe_ref';
+  existing?: string;
+  code: 'duplicate' | 'schema_error' | 'trail_not_open' | 'clone_dirty' | 'clone_needs_reconcile' | 'pull_failed' | 'committed_not_pushed' | 'lock_timeout' | 'unsafe_ref';
   detail: string;
 };
 
@@ -158,7 +159,7 @@ export class Repo {
     paths: string[];
     message: string;
     author: { name: string; email: string };
-    write: () => Promise<void>;
+    write: () => Promise<void | RepoError>;
   }): Promise<{ ok: true } | RepoError> {
     try {
       return await withLock(this.clone, () => this.cycle(opts));
@@ -169,7 +170,7 @@ export class Repo {
     }
   }
 
-  private async cycle(opts: { paths: string[]; message: string; author: { name: string; email: string }; write: () => Promise<void> }): Promise<{ ok: true } | RepoError> {
+  private async cycle(opts: { paths: string[]; message: string; author: { name: string; email: string }; write: () => Promise<void | RepoError> }): Promise<{ ok: true } | RepoError> {
     const branch = await this.branch();
     if (await this.midRebase()) await this.abortRebase();
     if (await this.dirty()) return { ok: false, code: 'clone_dirty', detail: 'tracked files changed in the clone by something other than the server' };
@@ -185,7 +186,8 @@ export class Repo {
 
     if (!(await this.pullRebase(branch))) return { ok: false, code: 'pull_failed', detail: 'could not bring the clone up to date' };
 
-    await opts.write();
+    const refusal = await opts.write();
+    if (refusal) return refusal;
     const add = await git(['add', '--', ...opts.paths], this.clone);
     if (!add.ok) {
       await this.restorePaths(opts.paths);

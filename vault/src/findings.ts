@@ -12,7 +12,7 @@ export interface StoredNote {
 }
 
 /** Every parseable note of one kind in one project. Notes that don't parse are skipped here. */
-export async function listNotes(clone: string, projectSlug: string, dir: 'trails' | 'findings'): Promise<StoredNote[]> {
+export async function listNotes(clone: string, projectSlug: string, dir: import('./schema/index.js').NoteKind['dir']): Promise<StoredNote[]> {
   const rel = `projects/${projectSlug}/${dir}`;
   let names: string[];
   try {

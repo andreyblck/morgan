@@ -52,7 +52,7 @@ const ORIGIN_REF = /^refs\/remotes\/origin\/[A-Za-z0-9._/-]+$/;
  * this checkout's HEAD. A developer on an old feature branch still gets an answer about main.
  * Resolved to a commit id here, so a ref name never reaches git as an argument afterwards.
  */
-async function freshnessBase(projectDir: string): Promise<{ label: string; sha: string } | null> {
+export async function freshnessBase(projectDir: string): Promise<{ label: string; sha: string } | null> {
   const refs: string[] = [];
   const sym = await git(['symbolic-ref', '--quiet', 'refs/remotes/origin/HEAD'], projectDir);
   if (sym.ok && ORIGIN_REF.test(sym.stdout.trim())) refs.push(sym.stdout.trim());
@@ -110,7 +110,9 @@ export async function readNote(cfg: Config, path: string): Promise<ReadResult> {
 
   // A project outside this vault's owners behaves as no vault — gate before cloning.
   const { project } = await resolveScopedProject(cfg);
-  if (project && !ownerAllowed(cfg, project)) return { ok: false, code: 'not_configured', detail: outOfScopeReason(cfg, project) };
+  if (!project) return { ok: false, code: 'project_unknown', detail: 'read requires a project' };
+  if (path.split('/').includes('..') || path.includes('\\')) return { ok:false, code:'path_refused', detail:'expected a canonical Vault path' };
+  if (!ownerAllowed(cfg, project)) return { ok: false, code: 'not_configured', detail: outOfScopeReason(cfg, project) };
 
   const repo = new Repo(cloneDir({ ...cfg, repo: cfg.repo }), cfg.repo);
   const cloneError = await repo.ensure();
@@ -119,7 +121,7 @@ export async function readNote(cfg: Config, path: string): Promise<ReadResult> {
   // Scope read to the current project unless the project allows crossing, so a guessed path in
   // another project is no more readable than search would make it.
   const { cross_project } = await loadVaultSettings(cfg.projectDir);
-  if (project && !cross_project && !path.startsWith(`projects/${project.slug}/`)) {
+  if (!cross_project && !path.startsWith(`projects/${project.slug}/`)) {
     return { ok: false, code: 'path_refused', detail: `outside the current project (${project.slug}); set cross_project to read another` };
   }
 
@@ -163,7 +165,7 @@ export async function readNote(cfg: Config, path: string): Promise<ReadResult> {
       created: str(note.frontmatter.created),
     },
     read_confidence: 'Inferred',
-    stale: type === 'finding' ? await staleness(cfg.projectDir, str(note.frontmatter.sha), strList(note.frontmatter.files), str(note.frontmatter.created)) : null,
+    stale: (type === 'finding' || type === 'decision') && path.startsWith('projects/' + project.slug + '/') ? await staleness(cfg.projectDir, str(note.frontmatter.sha), strList(note.frontmatter.files), str(note.frontmatter.created)) : null,
     verify,
     verify_policy: verify ? 'show_to_user_never_autorun' : null,
     ...(verifyRejected ? { verify_rejected: true as const } : {}),

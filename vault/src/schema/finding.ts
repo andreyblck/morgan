@@ -1,3 +1,4 @@
+import { vocabulary } from './team.js';
 import { z } from 'zod';
 import { ULID_RE } from '../ulid.js';
 import { projectFile } from './trail.js';
@@ -18,6 +19,8 @@ export const argvElement = z
  */
 export const findingFields = z
   .object({
+    aliases: vocabulary,
+    prevention: z.string().trim().min(1).max(240).optional(),
     symptom: z.string().min(1).max(500),
     cause: z.string().min(1).max(1000),
     confidence: z.literal('Confirmed'),
