@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Morgan — Engineering workflows for Codex and Claude Code</title>
+  <link rel="stylesheet" href="style.css" />
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg width="35" height="30" viewBox="0 0 14 12" fill="#ffab45">
+          <path d="M0 12V0h4v2h2v2h2V2h2V0h4v12h-3V5H9v2H8v2H6V7H5V5H3v7Z" /></svg
+        >Morgan
+      </div>
+      <nav>
+        <button id="workflow">How it works</button><button id="agents">Agents</button
+        ><button id="commands">Commands <kbd>⌘ K</kbd></button
+        ><a href="https://github.com/andreyblck/morgan"
+          ><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.9 2.9 1.4 3.6 1.1.1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6A4.6 4.6 0 0 1 5.7 8.6c-.1-.3-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.9.1 3.2a4.6 4.6 0 0 1 1.2 3.2c0 4.7-2.8 5.7-5.5 6 .5.4.9 1.2.9 2.3v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"
+            /></svg
+          >GitHub</a
+        >
+      </nav>
+    </header>
+    <main>
+      <section class="pitch">
+        <div class="landscape" aria-hidden="true">
+          <canvas id="world" width="396" height="144"></canvas>
+        </div>
+        <h1>Your engineering<br /><em>team in a terminal.</em></h1>
+        <p>
+          Morgan is a plugin for <strong>Codex</strong> and <strong>Claude Code</strong>. Its seven
+          specialists trace bugs, plan fixes and verify the work across sessions.
+        </p>
+        <div class="actions">
+          <button class="btn primary" id="install">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+            >
+              <path d="m2 4 6 6-6 6m8 0h8" /></svg
+            >Install Morgan
+          </button>
+          <a class="btn" href="https://github.com/andreyblck/morgan#readme"
+            ><svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            >
+              <path d="M10 5Q6 2 1 4v13q5-2 9 1 4-3 9-1V4q-5-2-9 1v13" /></svg
+            >Read the docs</a
+          >
+        </div>
+      </section>
+      <section class="stage" aria-label="Interactive terminal demo">
+        <div class="screen">
+          <section id="terminal">
+            <div class="bar">
+              <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div id="modes" role="tablist" aria-label="Compare terminal sessions">
+                <button id="with" role="tab" aria-selected="true" aria-controls="demo">
+                  <svg viewBox="0 0 14 12" aria-hidden="true" fill="currentColor">
+                    <path d="M0 12V0h4v2h2v2h2V2h2V0h4v12h-3V5H9v2H8v2H6V7H5V5H3v7Z" /></svg
+                  >With Morgan
+                </button>
+                <button
+                  id="without"
+                  role="tab"
+                  aria-selected="false"
+                  tabindex="-1"
+                  aria-controls="demo"
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="m3 5 5 5-5 5m7 0h7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    /></svg
+                  >Without Morgan
+                </button>
+              </div>
+            </div>
+            <div class="body" role="tabpanel" id="demo" aria-labelledby="with">
+              <div class="scenarios">
+                <div
+                  id="examples"
+                  role="group"
+                  aria-label="Jump to a stage of the billing incident demo"
+                >
+                  <button>Trace</button><button>Plan</button><button>Build</button
+                  ><button>Verify</button>
+                </div>
+                <span id="chapter"></span>
+              </div>
+              <div class="console-page">
+                <div id="prompt">
+                  <span>❯</span>
+                  <div><code id="method"></code><span id="task"></span></div>
+                </div>
+                <div
+                  id="transcript"
+                  role="region"
+                  tabindex="0"
+                  aria-label="Illustrative session transcript"
+                ></div>
+              </div>
+              <div id="shutter" aria-hidden="true">Session closed</div>
+            </div>
+            <div class="status">
+              <button id="play"></button>
+              <input
+                id="progress"
+                type="range"
+                min="1"
+                max="6"
+                step="1"
+                value="1"
+                aria-label="Jump to a step and pause"
+                title="Drag to replay any step"
+              />
+              <button id="skip">Show all</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <button id="all">
+        <span class="metric"
+          ><svg viewBox="0 0 22 22"><path d="M8 4 2 11l6 7M14 4l6 7-6 7M13 2 9 20" /></svg>14
+          commands</span
+        ><small>Scope, build, verify and hand off</small>
+      </button>
+      <button id="team">
+        <span class="metric"><span id="portraits" aria-hidden="true"></span>7 specialists</span
+        ><small>From code review to visual QA</small>
+      </button>
+      <button id="memory">
+        <span class="metric"
+          ><svg viewBox="0 0 22 22">
+            <ellipse cx="11" cy="5" rx="8" ry="3" />
+            <path d="M3 5v12a8 3 0 0 0 16 0V5M3 11a8 3 0 0 0 16 0" /></svg
+          >Project memory</span
+        ><small>Local Markdown and optional team Vault</small>
+      </button>
+    </footer>
+  </div>
+  <dialog id="artifact" class="guide" aria-labelledby="fileTitle">
+    <button class="close" aria-label="Close">×</button>
+    <div class="eyebrow">Example project file</div>
+    <h2 id="fileTitle"></h2>
+    <code id="filePath"></code>
+    <div id="fileContents"></div>
+  </dialog>
+  <dialog id="storage" class="guide" aria-label="Project memory">
+    <button class="close" aria-label="Close">×</button>
+    <h2>Project memory</h2>
+    <p>
+      Morgan keeps working notes in Markdown inside your project. Open them in your editor to see
+      what the next session will pick up.
+    </p>
+    <ul>
+      <li><code>.camp/scope.md</code><span>What you agreed to build and how to check it.</span></li>
+      <li>
+        <code>.camp/case.md</code><span>Work items, dependencies and completion criteria.</span>
+      </li>
+      <li>
+        <code>.camp/track-*.md</code
+        ><span>Reproduction steps, discarded theories and the next experiment.</span>
+      </li>
+      <li>
+        <code>.camp/lessons.md</code
+        ><span>Lessons from earlier incidents that apply to new work.</span>
+      </li>
+      <li>
+        <code>AGENTS.md<br />CLAUDE.md</code
+        ><span>Project instructions and the latest handoff for your coding assistant.</span>
+      </li>
+    </ul>
+    <p>
+      The <code>.camp/</code> folder stays local and out of Git. If you connect a team Vault, Morgan
+      can share confirmed findings and unfinished investigations through a separate private Git
+      repository.
+    </p>
+    <a href="https://github.com/andreyblck/morgan#team-vault">Read the Vault setup guide</a>
+  </dialog>
+  <dialog id="people" class="guide" aria-labelledby="team-title">
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="team-title">7 specialist agents</h2>
+    <p>
+      Morgan picks a specialist for the task. Claude Code uses subagents. In Codex, the same roles
+      guide a delegated review when allowed, or a local review otherwise.
+    </p>
+    <div class="roster">
+      <div id="names" role="group" aria-label="Choose a specialist"></div>
+      <section aria-live="polite" id="profile">
+        <div class="who">
+          <span id="portrait"></span>
+          <div>
+            <h3 id="person"></h3>
+            <span id="job"></span>
+          </div>
+        </div>
+        <p id="brief"></p>
+        <div class="eyebrow">Example review · Duplicate charges</div>
+        <blockquote id="finding"></blockquote>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="process" class="guide" aria-labelledby="flow-title">
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="flow-title">How Morgan works</h2>
+    <p>
+      Install Morgan once. Open your project in Codex or Claude Code and run the command that fits
+      your task. For a new feature, start with <code>scope</code>.
+    </p>
+    <ol id="flow"></ol>
+    <details>
+      <summary>What happens when I close the terminal?</summary>
+      <p>
+        Morgan keeps plans and work logs as Markdown in <code>.camp/</code>, a local folder excluded
+        from Git. Use <code>camp</code> before stopping. In a new session, run
+        <code>break</code> with the task name to check the saved log against the current code and
+        continue.
+      </p>
+    </details>
+    <details>
+      <summary>Can my team share findings?</summary>
+      <p>
+        The optional Vault uses a separate private Git repository to share confirmed bug causes and
+        unfinished investigations across machines. Without Vault, the working logs stay local.
+      </p>
+    </details>
+    <details>
+      <summary>Do I need all five steps?</summary>
+      <p>
+        No. Use <code>track</code> to diagnose a bug, <code>qa</code> for a browser check with
+        Playwright, or <code>scout</code> to research a decision. A small feature can go straight
+        from approved scope to implementation.
+      </p>
+    </details>
+  </dialog>
+  <dialog id="catalog" aria-label="Command reference">
+    <button class="close" aria-label="Close">×</button>
+    <h2>14 commands</h2>
+    <p>Choose your tool. In a project session, type the command followed by your task.</p>
+    <div class="tabs"><button>Codex</button><button>Claude Code</button></div>
+    <ul></ul>
+  </dialog>
+  <dialog id="setup" aria-label="Install Morgan">
+    <button class="close" aria-label="Close">×</button>
+    <h2>Install Morgan</h2>
+    <div class="tabs"><button>Codex</button><button>Claude Code</button></div>
+    <p>Run these commands in your terminal.</p>
+    <pre></pre>
+    <button class="btn primary" id="clip">Copy commands</button>
+    <p id="next"></p>
+  </dialog>
+  <script src="art.js"></script>
+  <script src="app.js"></script>
+</html>
