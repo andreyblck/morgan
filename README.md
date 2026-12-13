@@ -1,69 +1,27 @@
-<div align="center">
+# Morgan
 
-```
-*  *  *
+**An engineering plugin for Claude Code and Codex.** Morgan turns a request into testable tasks, brings in specialists to investigate and review changes, and saves decisions in `.camp/` so the next session can pick up where you stopped.
 
-$$\      $$\  $$$$$$\  $$$$$$$\   $$$$$$\   $$$$$$\  $$\   $$\
-$$$\    $$$ |$$  __$$\ $$  __$$\ $$  __$$\ $$  __$$\ $$$\  $$ |
-$$$$\  $$$$ |$$ /  $$ |$$ |  $$ |$$ /  \__|$$ /  $$ |$$$$\ $$ |
-$$\$$\$$ $$ |$$ |  $$ |$$$$$$$  |$$ |$$$$\ $$$$$$$$ |$$ $$\$$ |
-$$ \$$$  $$ |$$ |  $$ |$$  __$$< $$ |\_$$ |$$  __$$ |$$ \$$$$ |
-$$ |\$  /$$ |$$ |  $$ |$$ |  $$ |$$ |  $$ |$$ |  $$ |$$ |\$$$ |
-$$ | \_/ $$ | $$$$$$  |$$ |  $$ |\$$$$$$  |$$ |  $$ |$$ | \$$ |
-\__|     \__| \______/ \__|  \__| \______/ \__|  \__|\__|  \__|
+[**Try the interactive demo ↗**](https://morgan.andreyblack.com) · [Install](#install) · [Commands](#commands) · [Workflows](#workflows) · [Specialists](#the-crew) · [Project memory](#what-it-leaves-behind) · [Team Vault](#team-vault)
 
-*  *  *
-```
+[![Morgan billing demo. All 100 retries produced one charge in staging. Sadie flags 12 earlier duplicate charges that still need review.](docs/morgan.png)](https://morgan.andreyblack.com)
 
-**Engineering discipline for Claude Code and Codex.**
-*Plan the job. Pull it clean. Walk away with what you came for.*
+<details>
+<summary>More guides · v0.3.1 alpha · MIT</summary>
 
-![Version](https://img.shields.io/badge/version-0.3.1-1f6feb)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6)
-![Status](https://img.shields.io/badge/status-alpha-f59e0b)
-![Skill](https://img.shields.io/badge/skill-1-22c55e)
-![Commands](https://img.shields.io/badge/commands-14-22c55e)
-![Agents](https://img.shields.io/badge/agents-7-22c55e)
-![References](https://img.shields.io/badge/references-16-22c55e)
+[Customize Morgan](#make-it-yours) · [Update](#updating) · [Contribute](DEVELOP.md) · [Legal & attribution](#legal--attribution) · [License](LICENSE)
 
-</div>
-
----
-
-## Contents
-
-1. [What is morgan](#what-is-morgan)
-2. [Install](#install)
-3. [Commands](#commands) — [the cycle](#the-cycle) · [the branches](#the-branches) · [workflows](#workflows) · [the crew](#the-crew)
-4. [What it leaves behind](#what-it-leaves-behind)
-5. [Team vault](#team-vault) — a shared knowledge base over MCP
-6. [Make it yours](#make-it-yours)
-7. [Updating](#updating)
-8. [Legal & attribution](#legal--attribution)
-9. [More](#more)
-
----
-
-## What is morgan
-
-A plugin for Claude Code and Codex that bolts a **process layer** onto your day-to-day work. It puts an engineer with a code at your shoulder — one who insists you understand the problem before solving it, decompose by what *done* actually means, and tell the truth about where the work stands.
-
-You get a five-step **cycle** for normal work, nine **branches** for when reality interrupts, seven **specialist agents** with distinct roles, and sixteen **reference docs** of distilled engineering practice — each command reads the ones it runs on, before it starts.
-
-The lead persona is **Arthur Morgan** — disciplined, plainspoken, honest about what he sees, won't be pushed past his principles. Says *"I don't know"* before he'll guess.
-
-> **Who's Arthur Morgan?** The protagonist of *Red Dead Redemption 2* (Rockstar Games, 2018). The persona is a writing device that gives the discipline a recognisable shape — you don't need to know the game to use the plugin. See [Legal & attribution](#legal--attribution).
-
----
+</details>
 
 ## Install
 
 ### Codex
 
-From the root of this checkout, run the following commands with the Codex CLI.
+If you already have a checkout, run the last two commands from the repository root.
 
 ```bash
+git clone https://github.com/andreyblck/morgan.git
+cd morgan
 codex plugin marketplace add "$PWD"
 codex plugin add morgan@morgan
 ```
@@ -80,7 +38,10 @@ $morgan:camp
 
 Every Claude command below maps to a Codex skill with the same name. For example, `/sketch` becomes `$morgan:sketch`. Codex uses `AGENTS.md` for handoffs, reads existing `CLAUDE.md` when needed, and shares the same `.camp/` files and project-context override. The seven crew members ship as role briefs. Codex can use them locally or pass them to available subagents when delegation is authorized.
 
-**Optional team vault**. With Node 22.5+ and a trusted Git URL in `MORGAN_VAULT_REPO`, run this once from the checkout. Codex stores the URL and absolute server path in its user configuration. Use a credential-free URL and keep the checkout in place.
+<details>
+<summary>Optional setup for Team Vault in Codex</summary>
+
+With Node 22.5+ and a trusted Git URL in `MORGAN_VAULT_REPO`, run this once from the checkout. Codex stores the URL and absolute server path in its user configuration. Use a credential-free URL and keep the checkout in place.
 
 ```bash
 codex mcp add morgan-vault --env "MORGAN_VAULT_REPO=${MORGAN_VAULT_REPO:?Set the vault URL first}" \
@@ -91,7 +52,14 @@ codex mcp add morgan-vault --env "MORGAN_VAULT_REPO=${MORGAN_VAULT_REPO:?Set the
 
 Codex keeps its own approval settings. The Claude auto-approval hook stays in the Claude package. Without Vault, all local workflows still work.
 
-**Maintainers**. Edit the sources under `plugin/`, then run `node scripts/build-codex.mjs` and include the generated `codex-plugin/` files in the change. Run `python3 scripts/test-codex.py` to check for stale output, install into a temporary Codex home and test discovery and Vault startup.
+</details>
+
+<details>
+<summary>For maintainers</summary>
+
+Edit the sources under `plugin/`, then run `node scripts/build-codex.mjs` and include the generated `codex-plugin/` files in the change. Run `python3 scripts/test-codex.py` to check for stale output, install into a temporary Codex home and test discovery and Vault startup.
+
+</details>
 
 ### Claude Code
 
@@ -236,6 +204,8 @@ claude plugin list          # confirm the version moved
 
 ## Legal & attribution
 
+Arthur Morgan inspires the lead persona’s direct, plainspoken style. No familiarity with the game is required.
+
 morgan is an independent, fan-made homage. It is **not affiliated with, authorised, sponsored, or endorsed by Rockstar Games or Take-Two Interactive.** *Red Dead Redemption* and its characters are their property; the persona and character names are used as a writing device, not as a claim on the marks. All instructional content in the plugin is original — no game dialogue, art, or assets are included. The plugin's code and text are MIT-licensed (see [LICENSE](./LICENSE)); that licence covers this project's own content, not the names it borrows.
 
 ---
@@ -246,15 +216,3 @@ morgan is an independent, fan-made homage. It is **not affiliated with, authoris
 - **Working inside this repo** → [CLAUDE.md](./CLAUDE.md)
 - **Hacking on it locally** → `claude plugin marketplace add /absolute/path/to/morgan` then `claude plugin install morgan@morgan`; edits in `plugin/` take effect on the next invocation
 - **License** → MIT, see [LICENSE](./LICENSE)
-
----
-
-<div align="center">
-
-```
-*  *  *
-```
-
-*Not a hired gun. Not a yes-man. An engineer with a code.*
-
-</div>
